@@ -298,6 +298,69 @@
     .in-frame .col-right{grid-template-rows:1fr 1fr}
   }
 </style>
+<style>
+  /* tooltips: every control, readout, symbol, and parameter explains itself */
+  .tipbtn{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-left:6px; padding:0; border:1px solid var(--muted); border-radius:50%; background:transparent; color:var(--muted); font:italic 600 11px/1 "Source Serif 4", Georgia, serif; cursor:help; vertical-align:middle; text-transform:none; letter-spacing:0; flex:none}
+  .tipbtn:hover, .tipbtn[aria-expanded=true]{color:var(--blue); border-color:var(--blue)}
+  .tipbtn:focus-visible, .sym:focus-visible{outline:3px solid var(--focus); outline-offset:2px; border-radius:3px}
+  .sym{border-bottom:1px dotted var(--muted); cursor:help}
+  .sym:hover{border-bottom-color:var(--blue); color:var(--blue)}
+  .lrow{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; min-width:0}
+  .lrow > label{font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:500; min-width:0}
+  .lrow > label em, .lrow > label sub, .lrow > label sup{text-transform:none}
+  .lrow > .val{margin-left:auto}
+  .lab.hastip{justify-content:flex-start}
+  .ro .k .tipbtn{margin-left:4px}
+  h2 .tipbtn{margin-left:8px}
+  #tipbox{position:fixed; z-index:60; max-width:min(350px, calc(100vw - 16px)); background:var(--panel); color:var(--ink); border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:10px 13px 11px; font-family:"IBM Plex Sans", system-ui, sans-serif; font-size:13px; line-height:1.45; font-weight:400; text-transform:none; letter-spacing:0; text-align:left}
+  #tipbox[hidden]{display:none}
+  #tipbox h4{margin:0 0 4px; font-size:13.5px; font-weight:600; line-height:1.3}
+  #tipbox .tsym{font-family:"IBM Plex Mono", monospace; color:var(--blue); font-weight:400; margin-left:6px}
+  #tipbox p{margin:0 0 6px; color:var(--ink-2)}
+  #tipbox .meta{font-size:11.5px; color:var(--muted); margin:0}
+  #tipbox .kind{display:inline-block; padding:0 7px; margin-right:7px; border-radius:99px; border:1px solid var(--line); font-size:11px; color:var(--ink-2)}
+  #tipbox .kind.assumed{color:var(--red); border-color:var(--red)}
+  #tipbox .kind.paper, #tipbox .kind.reference{color:var(--teal); border-color:var(--teal)}
+  details.gloss{margin:14px 0 0; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 16px; box-shadow:var(--shadow)}
+  details.gloss summary{cursor:pointer; font-size:13px; font-weight:500; color:var(--ink-2)}
+  details.gloss h3{font-family:"Source Serif 4", Georgia, serif; font-size:15px; margin:14px 0 4px}
+  details.gloss dl{margin:0; display:grid; grid-template-columns:minmax(150px,24%) 1fr; gap:6px 16px; font-size:13px}
+  details.gloss dt{font-weight:500} details.gloss dt .tsym{font-family:"IBM Plex Mono", monospace; color:var(--blue); margin-left:5px; font-weight:400}
+  details.gloss dd{margin:0; color:var(--ink-2)} details.gloss dd .meta{display:block; font-size:11.5px; color:var(--muted)}
+  @media (max-width:640px){ details.gloss dl{grid-template-columns:1fr; gap:0 0} details.gloss dd{margin-bottom:8px} }
+  @media print{ .tipbtn{display:none} }
+</style>
+<style>
+  /* contrast: the template's muted grey and teal fall just under 4.5:1 on the page background and on white in the light theme */
+  :root{--muted-t:#5E6973; --teal-t:#00736D}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--muted-t:#8798A8; --teal-t:#2FB9B0} }
+  :root[data-theme="dark"]{--muted-t:#8798A8; --teal-t:#2FB9B0}
+  .eyebrow, footer, footer span{color:var(--muted-t)}
+  .ro.hi .v{color:var(--teal-t)}
+</style>
+<link rel="canonical" href="https://ivanov-ic.github.io/nanopore-demos/n1-1-pore-counter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nanopore interactive demos">
+<meta property="og:title" content="The pore as a molecule counter">
+<meta property="og:description" content="Simulate the current through a nanopore: each dip is one molecule, its depth gives the size, and its rate gives the concentration.">
+<meta property="og:url" content="https://ivanov-ic.github.io/nanopore-demos/n1-1-pore-counter.html">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#F2F5F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1119" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23003E74'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2300968F'/%3E%3C/svg%3E">
+<style>
+  /* the information buttons stay small to look at but get a 28 px target for a finger */
+  .tipbtn{position:relative}
+  .tipbtn::before{content:""; position:absolute; inset:-6px}
+</style>
+<style>
+  h3.subh{font-family:"Source Serif 4", Georgia, serif; font-size:14px; font-weight:600; margin:14px 0 6px}
+  #posTab table{width:100%; border-collapse:collapse; font-size:12.5px}
+  #posTab th{text-align:left; font-weight:500; color:var(--muted-t); padding:3px 6px; border-bottom:1px solid var(--line); font-size:11.5px}
+  #posTab td{padding:3px 6px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  .tag.fitted{color:var(--plum); border-color:var(--plum)}
+  #tipbox .kind.fitted{color:var(--plum); border-color:var(--plum)}
+</style>
 </head>
 <body>
 <script>if(window.self!==window.top)document.documentElement.classList.add("in-frame");</script>
@@ -380,6 +443,11 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
       </div>
     </div>
     <div class="ctl">
+      <label for="salt">Salt, KCl <span class="val" id="saltVal">&ndash;</span></label>
+      <input autocomplete="off" type="range" id="salt" min="0" max="1000" value="0" step="1">
+      <div class="sub">0.1 to 1 mol dm<sup>&minus;3</sup>, log scale. Sets the conductivity, the Debye length, and the stiffness of the DNA</div>
+    </div>
+    <div class="ctl">
       <label for="nf">Excess noise <span class="val" id="nfVal">&ndash;</span></label>
       <input autocomplete="off" type="range" id="nf" min="0" max="1000" value="1000" step="1">
       <div class="sub">Times the default, 0.05 to 3, log scale</div>
@@ -400,12 +468,25 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
       <div class="sub">An extra sub-level near the start of the event</div>
     </div>
     <div class="ctl dnaOnly" hidden>
+      <label for="lpx">Persistence length <span class="val" id="lpxVal">&ndash;</span></label>
+      <input autocomplete="off" type="range" id="lpx" min="0" max="1000" value="0" step="1">
+      <div class="sub"><button type="button" class="btn" id="lpxBtn">Use the dsDNA value</button> What-if, 1 to 100 nm</div>
+    </div>
+    <div class="ctl dnaOnly" hidden>
       <div class="lab">Direction of entry</div>
       <div class="seg" id="orient" role="group" aria-label="Direction of entry">
         <button type="button" data-v="one" aria-pressed="true">One end</button>
         <button type="button" data-v="either">Either end</button>
       </div>
       <div class="sub">Either end mirrors a site at 0.18 to 0.82</div>
+    </div>
+    <div class="ctl dnaOnly" hidden>
+      <div class="lab">Peak positions</div>
+      <div class="seg" id="posmode" role="group" aria-label="Where the peaks fall">
+        <button type="button" data-v="measured" aria-pressed="true">As measured</button>
+        <button type="button" data-v="model">From the chain model</button>
+      </div>
+      <div class="sub">The model puts each target at its design position on the contour and lets the chain speed decide when it passes the pore</div>
     </div>
     <div class="ctl dnaOnly" hidden>
       <div class="lab">Binding</div>
@@ -427,6 +508,8 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
         <button type="button" class="btn" id="pDil">Picomolar sample</button>
         <button type="button" class="btn" id="pSlow">Short events, slow filter</button>
         <button type="button" class="btn" id="resetBtn">Reset</button>
+        <button type="button" class="btn" id="linkBtn">Copy link to this setting</button>
+        <span class="sub" id="linkMsg" role="status" aria-live="polite"></span>
       </div>
     </div>
   </section>
@@ -451,7 +534,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
           <button type="button" data-v="60">60 s</button>
         </div>
       </div>
-      <h2 id="mainTitle">Particle and current, in step</h2>
+      <h2><span id="mainTitle">Particle and current, in step</span></h2>
       <p class="cap" id="mainCap"></p>
       <div class="canvas-box" id="cartBox"><canvas role="img" id="cart" aria-label="A to-scale cross-section of the pore with the protein or proteins beside it"></canvas></div>
       <div class="canvas-box" id="mainBox"><canvas role="img" id="main" aria-label="Current change against time, with a dip for every molecule"></canvas></div>
@@ -469,14 +552,14 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
         <p class="cap" id="roCap"></p>
         <div class="readouts" style="margin-top:0">
           <div class="ro"><div class="k">Open-pore current</div><div class="v" id="roI0">&ndash;</div><div class="n" id="roI0n"></div></div>
-          <div class="ro hi"><div class="k" id="kDI">Dip depth, protein 1</div><div class="v" id="roDI">&ndash;</div><div class="n" id="roDIn"></div></div>
-          <div class="ro" id="roBox2"><div class="k" id="kDI2">Dip depth, protein 2</div><div class="v" id="roDI2">&ndash;</div><div class="n" id="roDI2n"></div></div>
-          <div class="ro"><div class="k">Fraction blocked</div><div class="v" id="roFrac">&ndash;</div><div class="n">per cent of <em>I</em><sub>0</sub>, protein 1</div></div>
+          <div class="ro hi"><div class="k"><span id="kDI">Dip depth, protein 1</span></div><div class="v" id="roDI">&ndash;</div><div class="n" id="roDIn"></div></div>
+          <div class="ro" id="roBox2"><div class="k"><span id="kDI2">Dip depth, protein 2</span></div><div class="v" id="roDI2">&ndash;</div><div class="n" id="roDI2n"></div></div>
+          <div class="ro"><div class="k">Fraction blocked</div><div class="v" id="roFrac">&ndash;</div><div class="n" id="roFracN">per cent of <em>I</em><sub>0</sub>, protein 1</div></div>
           <div class="ro hi"><div class="k">Event rate</div><div class="v" id="roRate">&ndash;</div><div class="n" id="roRateN"></div></div>
           <div class="ro"><div class="k">Mean wait</div><div class="v" id="roWait">&ndash;</div><div class="n" id="roWaitN"></div></div>
           <div class="ro"><div class="k">Filter time constant</div><div class="v" id="roTf">&ndash;</div><div class="n">&micro;s, 1/(2&pi;<em>B</em>)</div></div>
           <div class="ro"><div class="k">Noise, rms</div><div class="v" id="roNoise">&ndash;</div><div class="n">pA, at this bandwidth</div></div>
-          <div class="ro"><div class="k">Signal to noise</div><div class="v" id="roSNR">&ndash;</div><div class="n">protein 1, after the filter</div></div>
+          <div class="ro"><div class="k">Signal to noise</div><div class="v" id="roSNR">&ndash;</div><div class="n" id="roSNRn">protein 1, after the filter</div></div>
           <div class="ro"><div class="k">Events detected</div><div class="v" id="roDet">&ndash;</div><div class="n">per cent of those arriving, expected</div></div>
           <div class="ro"><div class="k">500 events take</div><div class="v" id="roT500">&ndash;</div><div class="n" id="roT500n"></div></div>
           <div class="ro" id="roSepBox"><div class="k">Depth gap / spread</div><div class="v" id="roSep">&ndash;</div><div class="n">from the 500 events; about 3 or more and the peaks resolve</div></div>
@@ -493,6 +576,24 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
           <span class="key"><span class="bar" style="border-color:var(--ink-2); border-top-style:dashed"></span>expected shape</span>
         </div>
       </div>
+      <div class="card" id="polyCard" hidden>
+        <h2>The polymer</h2>
+        <p class="cap" id="polyCap"></p>
+        <div class="readouts" style="margin-top:0">
+          <div class="ro"><div class="k">Contour length</div><div class="v" id="roLc">&ndash;</div><div class="n">&micro;m, 9100 bp &times; 0.34 nm</div></div>
+          <div class="ro hi"><div class="k">Persistence length</div><div class="v" id="roLp">&ndash;</div><div class="n" id="roLpN">nm</div></div>
+          <div class="ro"><div class="k">Kuhn length</div><div class="v" id="roKuhn">&ndash;</div><div class="n">nm, twice the persistence length</div></div>
+          <div class="ro"><div class="k">Radius of gyration</div><div class="v" id="roRg">&ndash;</div><div class="n" id="roRgN">nm</div></div>
+          <div class="ro"><div class="k">Debye length</div><div class="v" id="roLD">&ndash;</div><div class="n">nm</div></div>
+          <div class="ro"><div class="k">Effective charge</div><div class="v" id="roQ">&ndash;</div><div class="n">e per nm, after counterion condensation</div></div>
+        </div>
+        <div id="posHost" hidden>
+          <h3 class="subh">Where the peaks fall along the event</h3>
+          <div id="posTab"></div>
+        </div>
+        <h3 class="subh">Chain position against time in this passage</h3>
+        <div class="canvas-box chart-box" id="stBox" style="flex:none; height:190px; min-height:0"><canvas role="img" id="stc" aria-label="Fraction of the contour that has passed the pore against the fraction of the event time, for the passage in the slow motion"></canvas></div>
+      </div>
     </div>
   </section>
 
@@ -504,6 +605,8 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     <p id="eqNote"></p>
   </section>
 
+<details class="gloss" id="gloss"><summary>Glossary: every variable and parameter in this demo</summary><div id="glossBody"></div></details>
+
   <footer>
     <span>Follows the lecture slides on the nanopore mechanism, pore types, and the selectivity problem</span>
     <span>Models: Kowalczyk et al., <em>Nanotechnology</em> 22, 315101 (2011); DeBlois and Bean, <em>Rev. Sci. Instrum.</em> 41, 909 (1970)</span>
@@ -511,6 +614,186 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   </footer>
 </div>
 
+<script>
+var TIPS = {
+ /* ---------- controls ---------- */
+ mol:{g:"Controls", n:"Molecule", k:"control", t:"What passes through the pore: a protein modelled as a hard sphere, a 9.1 kbp DNA carrier, or the carrier with targets bound at three sites. For the sphere the dip depth is computed from the pore geometry. For the DNA the signal sizes are the paper's empirical values in pA."},
+ d:{g:"Controls", n:"Pore diameter", s:"d", k:"control", u:"5 to 50 nm, log scale", t:"Inner diameter of the cylindrical pore. It sets the open-pore conductance, the largest protein that fits (a up to 0.9 d here), the relative size of the blockade (about 1/d²), and the capture rate."},
+ L:{g:"Controls", n:"Membrane thickness", s:"L", k:"control", u:"5 to 100 nm, log scale", t:"Length of the pore channel. A longer pore has more resistance and gives a smaller relative blockade, because the protein fills a smaller fraction of the channel."},
+ V:{g:"Controls", n:"Applied voltage", s:"V", k:"control", u:"50 to 500 mV", t:"Voltage across the membrane. It sets the open-pore current I₀ = G V and the electric drift that pulls charged molecules towards the pore, so the event rate rises with V. In this model the dwell time does not depend on V, because you set it."},
+ a:{g:"Controls", n:"Protein diameter", s:"a", k:"control", u:"1 to 15 nm", t:"Diameter of the protein, treated as a hard sphere. The blockade grows roughly as a³, and the diffusion coefficient falls as 1/a. Not used for DNA."},
+ a2:{g:"Controls", n:"Second protein", s:"a₂", k:"control", u:"1 to 15 nm", t:"Adds a second protein at the same concentration as the first, to test whether two sizes can be told apart. Tick the box to switch it on."},
+ c:{g:"Controls", n:"Concentration", s:"c", k:"control", u:"1 pmol dm⁻³ to 1 µmol dm⁻³, log scale", t:"Concentration of each protein, or of the DNA carrier. The capture rate is proportional to c, so a sample ten times more dilute takes ten times longer to give the same number of events."},
+ tau:{g:"Controls", n:"Mean dwell time", s:"τ", k:"control", u:"20 µs to 20 ms, log scale", t:"Average time one molecule blocks the pore. It is set by how the molecule sticks to the pore wall, so it is not computed here: you choose it. Individual events vary around it (log-normal, spread 0.35)."},
+ B:{g:"Controls", n:"Filter bandwidth", s:"B", k:"control", u:"1 to 100 kHz, log scale", t:"The −3 dB frequency of the low-pass filter applied to the current. Lowering B reduces the noise (rms proportional to √B) but rounds off short events, which reach only 1 − exp(−τ/τ_f) of their true depth."},
+ nf:{g:"Controls", n:"Excess noise", k:"control", u:"×0.05 to ×3, log scale", t:"Multiplies the noise density added to the thermal (Johnson) noise 4k_BTG. At ×1 it is 5 × 10⁻²⁸ A² Hz⁻¹. It stands in for amplifier, 1/f, and capacitive noise lumped into one constant. The paper-conditions presets use ×0.1, which is an assumption."},
+ nsig:{g:"Controls", n:"Detection threshold", s:"nσ", k:"control", u:"3 to 9 times the rms noise", t:"A dip is counted when the filtered current falls more than n times the rms noise σ below the baseline. A low threshold catches shallow dips but also counts noise spikes. The paper used 7."},
+ occ:{g:"Controls", n:"Binding probability", k:"control", u:"0 to 100 per cent", t:"With independent sites, the chance that a target is bound at each site. With the sites together, the chance that one full-length RNA is bound at all three. The paper's variant panel gives about 13 per cent per site, and 18.4 per cent of events with all three for full-length RNA."},
+ fold:{g:"Controls", n:"Folded events", k:"control", u:"0 to 100 per cent", t:"Fraction of events in which the DNA folds, which adds an extra sub-level near the start of the event. The paper reports 63.2 per cent for 10 kbp carriers and does not state it for the 9.1 kbp carrier."},
+ orient:{g:"Controls", n:"Direction of entry", k:"control", t:"Which end of the carrier enters the pore first. One end keeps the design positions (0.18, 0.48, and 1.0 of the contour). Either end mirrors the sites in half the events, so a site at 0.18 appears at 0.82."},
+ bind:{g:"Controls", n:"Binding mode", k:"control", t:"Sites independent: each site is occupied on its own. All three together: one full-length RNA fills all three sites at once, so an event carries three peaks or none."},
+ view:{g:"Controls", n:"View", k:"control", t:"Slow motion plays one translocation stretched in time, with the particle and the current from the same clock. The live record scrolls 1 s of current in real time. The long record shows 2 to 60 s with each species in its own colour. Keys 1, 2, and 3 switch the view."},
+ win:{g:"Controls", n:"Window of the long record", k:"control", u:"2, 10, or 60 s", t:"How much current the long record shows at once."},
+ run:{g:"Controls", n:"Pause, run, and restart", k:"control", t:"Pause freezes the experiment clock. Restart begins a new recording and clears the counts. The counts are also cleared whenever you change a setting, because they belong to the settings that produced them."},
+ speed:{g:"Controls", n:"Playback speed", k:"control", u:"¼× to 30×", t:"How fast experiment time runs compared with the clock, for the live and long records. In slow motion the stretch is fixed, and the histogram counts in the background at 10× (3× for DNA)."},
+ presets:{g:"Controls", n:"Lecture controls", k:"control", t:"Presets that set several controls at once, for the cases used in the lecture. Reset returns every control to its default. Copy link to this setting copies a web address that reopens the demo with the present settings, for a slide or a message."},
+ /* ---------- readouts ---------- */
+ I0:{g:"Readouts", n:"Open-pore current", s:"I₀", k:"computed", t:"Baseline current with no molecule in the pore: I₀ = G V, where G is the conductance of the pore and V the applied voltage."},
+ DI:{g:"Readouts", n:"Dip depth, protein 1, or the DNA level", s:"ΔI", k:"computed", t:"Drop in current while one protein sits in the pore: ΔI = I₀ x/(1 + x), where x is the DeBlois–Bean blockade ratio. For DNA this is instead the DNA level, a parameter in pA taken from the paper's ratios (assumed), not computed."},
+ DI2:{g:"Readouts", n:"Second protein depth, or events with a peak", s:"ΔI₂", k:"computed", t:"For two proteins, the dip depth of the second. For the carrier with targets, the expected percentage of events that carry at least one secondary peak."},
+ Frac:{g:"Readouts", n:"Fraction blocked", s:"ΔI/I₀", k:"computed", t:"The dip depth as a percentage of the open-pore current."},
+ Rate:{g:"Readouts", n:"Event rate", s:"R_obs", k:"computed", t:"Events per second actually seen: R_obs = 1/(1/R + τ), where R is the capture rate while the pore is empty and τ the dwell time, because the pore holds one molecule at a time."},
+ Wait:{g:"Readouts", n:"Mean wait", s:"1/R_obs", k:"computed", t:"Average time between successive events."},
+ Tf:{g:"Readouts", n:"Filter time constant", s:"τ_f", k:"computed", t:"τ_f = 1/(2πB). Events shorter than about τ_f are rounded off and read shallower than their true depth."},
+ Noise:{g:"Readouts", n:"Noise, rms", s:"σ", k:"computed", t:"Root-mean-square noise after the filter: σ = √(S π B/2), where S = 4k_BTG plus the excess term is the one-sided noise density and π B/2 is the noise bandwidth of a single-pole filter."},
+ SNR:{g:"Readouts", n:"Signal to noise", k:"computed", t:"The dip depth after the filter, ΔI (1 − exp(−τ/τ_f)), divided by the rms noise σ."},
+ Det:{g:"Readouts", n:"Events detected", k:"computed", t:"Expected fraction of arriving events that pass the detection threshold, found by running 1000 model events through the same filter and detector as the live record."},
+ T500:{g:"Readouts", n:"Time to collect 500 events", k:"computed", t:"500 / R_obs: how long a recording must run to gather 500 events at this concentration, whether or not they are detected."},
+ Sep:{g:"Readouts", n:"Depth gap over spread", k:"computed", t:"Difference between the mean measured depths of the two proteins divided by their rms spread, from the model events. About 3 or more means the two peaks in the histogram can be told apart: with a gap of 3, a threshold midway between them still misclassifies about 7 per cent of events, and with a gap of 2 about 16 per cent."},
+ /* ---------- chart elements ---------- */
+ thr:{g:"Chart elements", n:"Detection threshold line", s:"nσ", k:"control", t:"The dashed red line is the level n times the rms noise below the baseline. A dip counts as an event when the filtered current passes it."},
+ ideal:{g:"Chart elements", n:"Ideal dip", k:"computed", t:"The dashed line is the unfiltered, noise-free blockade. The blue trace is what the filter and the noise make of it."},
+ expected:{g:"Chart elements", n:"Expected shape", k:"computed", t:"The dashed outline of the depth histogram expected from 1000 model events, scaled to the number counted so far. The bars should settle onto it as the counts build up."},
+ cur:{g:"Chart elements", n:"Current trace", k:"computed", t:"Change in current from the baseline, in pA. Dips downwards are molecules in the pore. In the long record each bin shows the minimum to the maximum current."},
+ spcol:{g:"Chart elements", n:"Event colours", k:"computed", t:"Blue and red mark the two species: protein 1 and protein 2, or carriers without and with a bound target."},
+ cartoon:{g:"Chart elements", n:"Pore, particle, and chain", k:"computed", t:"For a protein: drawn to scale, with the scale bar at the bottom left. A positively charged protein is pulled towards the negative electrode. For DNA: the main picture is at the scale of the coil (200 nm bar) and shows the chain as a worm-like chain, drawn in two dimensions with the persistence length of the readout, sliding along its own path through the pore: the coil on the cis side shrinks and the tail on the trans side grows. The inset at the top right shows the pore and the chain to scale, 70 nm across. DNA is negatively charged, so it runs towards the positive side. Excluded volume and hydrodynamics are not modelled. Arrows show the ion current, which thins as the dip deepens."},
+ hist:{g:"Chart elements", n:"Depth histogram", k:"computed", t:"Measured dip depth of every detected event, counted since the last change of setting. Depth is the mean current over the stretch below the threshold. Triangles mark the true depths, and the dashed line the expected shape."},
+ /* ---------- symbols in the arithmetic ---------- */
+ sigma:{g:"Symbols in the arithmetic", n:"Electrolyte conductivity", s:"σ", k:"computed", u:"1.29 S m⁻¹ at 0.1 mol dm⁻³", t:"Conductivity of the KCl solution at 25 °C, from its molar conductivity (128.96 S cm² mol⁻¹ at 0.1 mol dm⁻³, falling to 111.87 at 1 mol dm⁻³) times the concentration. It follows the salt control. The paper used 2 mol dm⁻³ LiCl, which is not modelled."},
+ G:{g:"Symbols in the arithmetic", n:"Open-pore conductance", s:"G", k:"computed", t:"G = σ / (4L/πd² + 1/d): the resistance of the channel plus the access resistance of the two openings, as in Kowalczyk et al. (2011)."},
+ x:{g:"Symbols in the arithmetic", n:"Blockade ratio", s:"x", k:"computed", t:"x = a³F / (d²(L + 0.8d)): the relative rise in resistance when a sphere is in the pore, from DeBlois and Bean. The effective length L + 0.8d is a first-order approximation, least reliable for thin membranes (L below d) and tight fits (a/d above about 0.6)."},
+ F:{g:"Symbols in the arithmetic", n:"Shape factor", s:"F", k:"computed", t:"F = 1/(1 − 0.8 (a/d)³). Corrects the blockade for how closely the sphere fits the pore."},
+ etaC:{g:"Symbols in the arithmetic", n:"Capture efficiency", s:"η", k:"assumed", u:"0.1", t:"Fraction of molecules reaching the pore that actually thread through. Fixed at 0.1, an assumed value: real values depend on the molecule, the voltage, and the salt."},
+ NA:{g:"Symbols in the arithmetic", n:"Avogadro constant", s:"N_A", k:"constant", u:"6.022 × 10²³ mol⁻¹", t:"Converts a concentration into a number density of molecules."},
+ D:{g:"Symbols in the arithmetic", n:"Diffusion coefficient", s:"D", k:"computed", t:"From the Stokes–Einstein relation for a sphere of diameter a: D = k_BT/(3π η_w a), with water viscosity η_w = 0.89 mPa s at 25 °C. For the 9.1 kbp DNA, D = 1.3 × 10⁻¹² m² s⁻¹, scaled from λ-DNA."},
+ mu:{g:"Symbols in the arithmetic", n:"Electrophoretic mobility", s:"μ", k:"assumed", t:"Drift speed per unit electric field: μ = z e D/(k_BT), with net charge z = +5 e for the proteins (assumed). For the DNA, 3.2 × 10⁻⁸ m² V⁻¹ s⁻¹, the free-solution value."},
+ Rcap:{g:"Symbols in the arithmetic", n:"Capture rate", s:"R", k:"computed", t:"R = η c N_A (4D·d/2 + μ I₀/σ): the diffusion-limited flux to a disc of radius d/2 plus the drift flux through a hemisphere around the pore. Treating them as a sum is an approximation, and electro-osmosis is ignored."},
+ dI:{g:"Symbols in the arithmetic", n:"Dip depth", s:"ΔI", k:"computed", t:"ΔI = I₀ x/(1 + x): the drop in current for one protein. See the readout of the same name."},
+ dnaA:{g:"Symbols in the arithmetic", n:"DNA level", s:"A", k:"assumed", t:"Current drop while the unbound DNA is in the pore. By default computed from a rod of effective diameter 2.8 nm (assumed) in the pore, so it follows the voltage, the salt, and the pore size; the paper-conditions preset gives about 47 pA, the value inferred from the 10 kbp folding ratios."},
+ /* ---------- the polymer ---------- */
+ salt:{g:"Controls", n:"Salt, KCl", s:"I", k:"control", u:"0.1 to 1 mol dm⁻³, log scale", t:"Concentration of KCl. It sets the conductivity of the solution (from the molar conductivity of KCl), so the open-pore current, the DNA level, the noise, and the capture rate all rise with salt. For DNA it also sets the Debye length and, through the electrostatic term, the persistence length. The paper used 2 mol dm⁻³ LiCl, which is not modelled."},
+ lpx:{g:"Controls", n:"Persistence length", s:"l_p", k:"control", u:"1 to 100 nm, log scale", t:"The length over which the DNA stays roughly straight: the tangent along the chain decays as exp(−distance/l_p). By default it is the double-stranded DNA value at the chosen salt (46 nm plus the electrostatic term). Move the slider to ask what a more flexible chain, such as single-stranded DNA at about 2 nm, would look like. Only the picture and the polymer readouts change, not the signal."},
+ polyLc:{g:"The polymer", n:"Contour length", s:"L_c", k:"computed", u:"µm", t:"The length of the molecule along its backbone: 9100 base pairs × 0.34 nm per base pair, about 3.1 µm. Far longer than the 15 nm pore."},
+ polyLp:{g:"The polymer", n:"Persistence length", s:"l_p", k:"computed", u:"nm", t:"The stiffness of the chain. For double-stranded DNA it is about 46 nm at high salt plus an electrostatic term from the Odijk–Skolnick–Fixman theory, l_OSF = l_B/(4 A² κ²), with Bjerrum length l_B = 0.714 nm, charge spacing A = 0.17 nm, and inverse Debye length κ. Lower salt means more repulsion along the chain and a stiffer DNA."},
+ polyKuhn:{g:"The polymer", n:"Kuhn length", s:"b", k:"computed", u:"nm", t:"The length of the equivalent freely jointed segment, twice the persistence length. The chain behaves like a random walk of Kuhn-length steps."},
+ polyRg:{g:"The polymer", n:"Radius of gyration", s:"R_g", k:"computed", u:"nm", t:"The size of the coil in solution, from the Benoit–Doty formula for a worm-like chain: R_g² = (l_p L_c/3) [1 − 3x + 6x² − 6x³ (1 − e^(−1/x))], with x = l_p/L_c. It ignores excluded volume, which would swell the coil a little."},
+ polyLD:{g:"The polymer", n:"Debye length", s:"1/κ", k:"computed", u:"nm", t:"How far the charge of the DNA is screened by the salt: 0.304 nm divided by the square root of the salt concentration in mol dm⁻³. It sets the electrostatic part of the persistence length."},
+ polyQ:{g:"The polymer", n:"Effective charge", k:"computed", u:"e per nm", t:"The charge per length that is left after counterion condensation (Manning): each phosphate carries one charge every 0.17 nm along the helix, and the condensed counterions cancel all but a fraction 1/ξ, where ξ = l_B/A = 4.2. This is the charge that the electric field acts on. It is independent of salt in this limiting theory."},
+ p_dD:{g:"Carrier parameters", n:"Effective DNA diameter", s:"d_DNA", k:"assumed", u:"nm", t:"Diameter of the rod used to compute the DNA level: the 2.0 nm helix plus a hydration and counterion layer. At 2.8 nm the rod model gives about 47 pA at the paper-conditions preset, the value inferred from the 10 kbp folding ratios, so this value is chosen to match it and is tagged assumed."},
+ p_Aref:{g:"Carrier parameters", n:"Reference DNA level", s:"A_ref", k:"assumed", u:"pA", t:"The DNA level the paper's peak sizes belong to (47 pA, inferred from the 10 kbp folding ratios). The peak and fold sizes are multiplied by the DNA level now divided by this, so they follow the voltage and the salt."},
+
+ posmode:{g:"Controls", n:"Peak positions", k:"control", t:"As measured: each peak is placed at a position drawn from the paper's measured distribution (0.21 ± 0.07, 0.55 ± 0.11, 0.98 ± 0.02). From the chain model: each target sits at its design position on the contour (0.18, 0.48, 1.0) and the position of its peak in time is worked out from how fast the chain moves, so the offsets and the scatter come out of the model."},
+ p_kappa:{g:"Carrier parameters", n:"Speed-up over the translocation", s:"κ", k:"fitted", t:"The chain speed is v = v₀ (1 + κ s), where s is the fraction of the contour that has passed. A speed-up of 1.7 times from start to end (κ = 0.7) is what it takes to move the design positions 0.18 and 0.48 to the measured 0.21 and 0.55. A simple balance of the drag of the cis coil and the trans tail gives almost constant speed, so this speed-up is fitted, not predicted: it may stand for slow threading of the leading end, tension propagation, or interactions with the pore."},
+ p_sigv:{g:"Carrier parameters", n:"Speed fluctuation", s:"σ_v", k:"fitted", t:"Relative size of the random changes in the chain speed along the contour: the speed is multiplied by exp(e), with e a correlated noise of this standard deviation. Thermal motion alone would give a scatter of well under 0.01 in position for a 3 µm chain at 300 mV, far less than the 0.07 measured, so the fluctuation stands for stick-slip, conformations, and interactions. Fitted together with the correlation length."},
+ p_lam:{g:"Carrier parameters", n:"Correlation length of the speed fluctuation", s:"λ", k:"fitted", u:"fraction of the contour", t:"How far along the chain a speed fluctuation persists. Short correlations (0.05 of the contour, about 150 nm) mean the speed changes quickly from place to place. Fitted together with the fluctuation."},
+ poscard:{g:"The polymer", n:"Where the peaks fall", k:"computed", t:"For each target site, the mean and spread of the position of its peak along the event (0 is the start, 1 the end), from 1000 model events, next to the measured values of the paper. In the measured mode the two agree by construction; in the chain model mode the model has to produce them from the design positions."},
+ stchart:{g:"Chart elements", n:"Chain position against time", k:"computed", t:"The blue curve is the fraction of the contour that has passed the pore against the fraction of the event time, for the passage on screen. The dashed line is a constant speed. Red dots are the targets of this passage and hollow circles the paper's mean positions. The teal dot follows the animation."},
+ /* ---------- parameters of the DNA carrier ---------- */
+ p_A:{g:"Carrier parameters", n:"DNA level, fixed value", s:"A", k:"assumed", u:"pA, 0 means computed", t:"If you enter a value above 0 it replaces the rod model, so the DNA level no longer follows the voltage, salt, or pore. Leave it at 0 to compute the level from the effective rod diameter."},
+ p_fold:{g:"Carrier parameters", n:"Folded sub-level, mean and spread", k:"reference", u:"pA", t:"Extra current drop of a folded event, above the DNA level: 32.7 ± 9.9 pA, the 10 kbp value in the paper (0.6 to 0.8 of the DNA level)."},
+ p_ext:{g:"Carrier parameters", n:"Fold extent", k:"assumed", u:"fraction of the event", t:"The fraction of the event, from its start, that a fold covers. Drawn uniformly between the two values. Not stated in the paper."},
+ p_pos:{g:"Carrier parameters", n:"Site position, mean and spread", k:"paper", u:"fraction of the contour", t:"Used in the as-measured mode. Measured fractional position of the secondary peak along the event (0 is the start, 1 the end) with synthetic RNA, n = 100 per target: 0.21 ± 0.07, 0.55 ± 0.11, and 0.98 ± 0.02. The design positions are 0.18, 0.48, and 1.0. Position along the contour is read as time at constant speed."},
+ p_amp:{g:"Carrier parameters", n:"Peak amplitude above the DNA level, mean and spread", k:"reference", u:"pA", t:"Height of the secondary peak above the DNA level. The paper's reference values are for protein-bound 10 kbp carriers: 85.2 ± 23.8 pA at the end site and 51.1 ± 13.9 pA at the middle site. The first site has no reference value and uses the middle one (assumed). The RNA-complex values are in Supplementary Fig. S21."},
+ p_wid:{g:"Carrier parameters", n:"Peak width, mean and spread", k:"reference", u:"µs", t:"Duration of the secondary peak: 25 ± 18 µs at the end site and 23 ± 12 µs at the middle site for protein-bound 10 kbp carriers (reference values). The first site uses the middle one (assumed). Widths below 4 µs are set to 4 µs."}
+};
+var KIND = {control:"You set this", computed:"Computed", constant:"Fixed in the model", assumed:"Assumed", fitted:"Fitted to the paper", paper:"From the paper", reference:"Reference value"};
+function sy(key, html){ return '<span class="sym" tabindex="0" data-tip="' + key + '">' + (html || key) + '</span>'; }
+function makeTipButton(key){
+  var t = TIPS[key]; if(!t) return null;
+  var b = document.createElement("button"); b.type = "button"; b.className = "tipbtn"; b.setAttribute("data-tip", key);
+  b.setAttribute("aria-label", "Explain: " + t.n); b.setAttribute("aria-expanded", "false"); b.textContent = "i"; return b;
+}
+(function(){
+  var box = document.createElement("div"); box.id = "tipbox"; box.setAttribute("role", "tooltip"); box.hidden = true; document.body.appendChild(box);
+  var cur = null, pinned = false, tHide = null, tShow = null;
+  function fill(key){
+    var t = TIPS[key]; if(!t) return false; box.textContent = "";
+    var h = document.createElement("h4"); h.textContent = t.n;
+    if(t.s){ var s = document.createElement("span"); s.className = "tsym"; s.textContent = t.s; h.appendChild(s); }
+    box.appendChild(h);
+    var p = document.createElement("p"); p.textContent = t.t; box.appendChild(p);
+    var m = document.createElement("p"); m.className = "meta"; var kd = document.createElement("span"); kd.className = "kind " + (t.k || "computed"); kd.textContent = KIND[t.k || "computed"]; m.appendChild(kd);
+    if(t.u) m.appendChild(document.createTextNode(t.u)); box.appendChild(m); return true;
+  }
+  function place(el){
+    var r = el.getBoundingClientRect(); box.hidden = false;
+    var bw = box.offsetWidth, bh = box.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var left = Math.min(Math.max(8, r.left), Math.max(8, vw - bw - 8)), top = r.bottom + 8;
+    if(top + bh > vh - 8 && r.top - bh - 8 > 8) top = r.top - bh - 8;
+    box.style.left = left + "px"; box.style.top = Math.max(8, top) + "px";
+  }
+  function show(el){
+    if(!fill(el.getAttribute("data-tip"))) return;
+    if(cur && cur !== el){ cur.removeAttribute("aria-describedby"); if(cur.classList.contains("tipbtn")) cur.setAttribute("aria-expanded", "false"); }
+    cur = el; el.setAttribute("aria-describedby", "tipbox"); if(el.classList.contains("tipbtn")) el.setAttribute("aria-expanded", "true"); place(el);
+  }
+  function hide(){
+    clearTimeout(tShow); clearTimeout(tHide);
+    if(cur){ cur.removeAttribute("aria-describedby"); if(cur.classList.contains("tipbtn")) cur.setAttribute("aria-expanded", "false"); }
+    cur = null; pinned = false; box.hidden = true;
+  }
+  function host(e){ return e.target && e.target.closest ? e.target.closest("[data-tip]") : null; }
+  document.addEventListener("mouseover", function(e){ var el = host(e); if(!el) return; clearTimeout(tHide); if(pinned && cur !== el) return; clearTimeout(tShow); tShow = setTimeout(function(){ show(el); }, 110); });
+  document.addEventListener("mouseout", function(e){ var el = host(e); if(!el) return; clearTimeout(tShow); if(!pinned){ clearTimeout(tHide); tHide = setTimeout(hide, 140); } });
+  box.addEventListener("mouseenter", function(){ clearTimeout(tHide); });
+  box.addEventListener("mouseleave", function(){ if(!pinned) hide(); });
+  document.addEventListener("focusin", function(e){ var el = host(e); if(el){ clearTimeout(tHide); show(el); } });
+  document.addEventListener("focusout", function(e){ var el = host(e); if(el && !pinned){ tHide = setTimeout(hide, 120); } });
+  function toggle(el){ if(cur === el && pinned) hide(); else { show(el); pinned = true; } }
+  document.addEventListener("click", function(e){
+    var el = host(e);
+    if(el){ e.preventDefault(); e.stopPropagation(); toggle(el); return; }
+    if(!box.contains(e.target)) hide();
+  }, true);
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && cur){ var el = cur; hide(); if(el.focus) el.focus(); return; }
+    if((e.key === "Enter" || e.key === " ") && e.target && e.target.classList && e.target.classList.contains("sym")){ e.preventDefault(); toggle(e.target); }
+  });
+  window.addEventListener("scroll", function(){ if(cur) place(cur); }, true);
+  window.addEventListener("resize", function(){ if(cur) place(cur); });
+})();
+function G(x){ return typeof x === "string" ? document.querySelector(x) : x; }
+function markSym(el, key){ if(!el || !TIPS[key]) return; el.classList.add("sym"); el.setAttribute("tabindex", "0"); el.setAttribute("data-tip", key); }
+// put an information button beside every control, readout, heading, and legend item
+function initTips(map){
+  (map.labels || []).forEach(function(pair){
+    var lab = document.querySelector('.ctl > label[for="' + pair[0] + '"]'); if(!lab) return;
+    var btn = makeTipButton(pair[1]); if(!btn) return;
+    var row = document.createElement("div"); row.className = "lrow"; lab.parentNode.insertBefore(row, lab); row.appendChild(lab); row.appendChild(btn);
+    var val = lab.querySelector(".val"); if(val) row.appendChild(val);
+  });
+  (map.labs || []).forEach(function(pair){
+    var el = G(pair[0]); if(!el) return;
+    var btn = makeTipButton(pair[1]); if(!btn) return; el.classList.add("hastip"); el.appendChild(btn);
+  });
+  (map.after || []).forEach(function(pair){
+    var el = G(pair[0]); if(!el) return; var btn = makeTipButton(pair[1]); if(btn) el.insertAdjacentElement("afterend", btn);
+  });
+  (map.ro || []).forEach(function(pair){
+    var v = document.getElementById(pair[0]); if(!v) return; var k = v.parentNode.querySelector(".k"); var btn = makeTipButton(pair[1]); if(k && btn) k.appendChild(btn);
+  });
+  (map.h2 || []).forEach(function(pair){
+    var el = G(pair[0]); if(!el) return; var h = el.tagName === "H2" ? el : (el.closest ? el.closest("h2") : null); var btn = makeTipButton(pair[1]); if(h && btn) h.appendChild(btn);
+  });
+  (map.sym || []).forEach(function(pair){ markSym(G(pair[0]), pair[1]); });
+  // glossary of every entry, in the order written
+  var host = document.getElementById("glossBody"); if(host){
+    var groups = {}, order = [];
+    Object.keys(TIPS).forEach(function(k){ var t = TIPS[k], g = t.g || "Controls"; if(!groups[g]){ groups[g] = []; order.push(g); } groups[g].push(t); });
+    order.forEach(function(g){
+      var h3 = document.createElement("h3"); h3.textContent = g; host.appendChild(h3);
+      var dl = document.createElement("dl");
+      groups[g].forEach(function(t){
+        var dt = document.createElement("dt"); dt.textContent = t.n; if(t.s){ var s = document.createElement("span"); s.className = "tsym"; s.textContent = t.s; dt.appendChild(s); }
+        var dd = document.createElement("dd"); dd.textContent = t.t; var m = document.createElement("span"); m.className = "meta"; m.textContent = KIND[t.k || "computed"] + (t.u ? ". " + t.u : ""); dd.appendChild(m);
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      host.appendChild(dl);
+    });
+  }
+}
+
+</script>
 <script>
 (function(){
   "use strict";
@@ -596,14 +879,28 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
 
   // ================= the model, the drawing, the wiring =================
   var KT = KB*298.15;                    // J, at 25 degrees C
-  var SIGMA = 1.29;                      // S m^-1, 0.1 mol dm^-3 KCl at 25 degrees C
+  var SIGMA = 1.29;                      // S m^-1, set from the salt control (1.29 at 0.1 mol dm^-3 KCl, 25 degrees C)
+  // molar conductivity of KCl at 25 degrees C, S cm^2 mol^-1 (CRC tables), interpolated in log concentration
+  var KCLL = [[0.1,128.96],[0.2,124.08],[0.5,117.27],[1.0,111.87]];
+  function sigmaOf(I){
+    var pts = KCLL, x = Math.log(I);
+    if(I <= pts[0][0]) return pts[0][1]*I*0.1;
+    for(var i=1;i<pts.length;i++){ if(I <= pts[i][0]){ var a = pts[i-1], b = pts[i], f = (x - Math.log(a[0]))/(Math.log(b[0]) - Math.log(a[0])); return (a[1] + (b[1]-a[1])*f)*I*0.1; } }
+    return pts[pts.length-1][1]*I*0.1;
+  }
+  // polyelectrolyte physics of double-stranded DNA
+  var BP = 9100, RISE = 0.34, LB = 0.714, CHG = 0.17;       // base pairs, nm per bp, Bjerrum length in nm, nm per charge
+  function debyeNm(I){ return 0.304/Math.sqrt(I); }
+  function lpOSF(I){ var ld = debyeNm(I); return 46.0 + LB*ld*ld/(4*CHG*CHG); }   // bare 46 nm plus the Odijk-Skolnick-Fixman term
+  function rgWLC(Lc, lp){ var x = lp/Lc; return Math.sqrt((lp*Lc/3)*(1 - 3*x + 6*x*x - 6*x*x*x*(1 - Math.exp(-1/x)))); }   // Benoit-Doty
+  function lpEff(){ return S.lpx > 0 ? S.lpx : lpOSF(S.salt); }
   var ETAW = 0.89e-3;                    // Pa s, water
   var ZNET = 5;                          // net charge of each protein, in elementary charges
   var EFF = 0.1;                         // fraction of molecules reaching the pore that thread through
   var SEXC = 5e-28;                      // A^2 Hz^-1, excess noise density lumped into one constant
   var NLIB = 1000, FS = 5e5, TW = 1, NS = FS*TW, NONE = 900, NB = 40, CAP = 3e5, NSIG = 5, LMAX = 1000, BIN = 250, NBL = 120000, EVN = 80000;
 
-  var DEF = {d:10, L:20, V:200, a:4, mix:false, a2:4.2, c:1e-8, tau:300, B:10, view:"slow", spLive:0.25, spLong:10, win:10, mol:"protein", nf:1, nsig:5, occ:0.13, fold:0, orient:"one", bind:"indep"};
+  var DEF = {d:10, L:20, V:200, a:4, mix:false, a2:4.2, c:1e-8, tau:300, B:10, view:"slow", spLive:0.25, spLong:10, win:10, salt:0.1, lpx:0, posmode:"measured", mol:"protein", nf:1, nsig:5, occ:0.13, fold:0, orient:"one", bind:"indep"};
   var S = {}; Object.keys(DEF).forEach(function(k){ S[k] = DEF[k]; });
 
   // slider position (0 to 1000) <-> physical value; presets set the physical value directly
@@ -617,14 +914,19 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     tau:{f:function(v){return 20*Math.pow(10, 3*v/1000);},   inv:function(x){return 1000*Math.log10(x/20)/3;}},
     B:  {f:function(v){return Math.pow(10, 2*v/1000);},      inv:function(x){return 1000*Math.log10(x)/2;}},
     nf: {f:function(v){return 0.05*Math.pow(60, v/1000);},   inv:function(x){return 1000*Math.log(x/0.05)/Math.log(60);}},
+    salt:{f:function(v){return 0.1*Math.pow(10, v/1000);},   inv:function(x){return 1000*Math.log10(x/0.1);}},
+    lpx:{f:function(v){return Math.pow(100, v/1000);},       inv:function(x){return 1000*Math.log(x)/Math.log(100);}},
     nsig:{f:function(v){return 3 + 6*v/1000;},               inv:function(x){return 1000*(x-3)/6;}},
     occ:{f:function(v){return v/1000;},                      inv:function(x){return 1000*x;}},
     fold:{f:function(v){return v/1000;},                     inv:function(x){return 1000*x;}}
   };
   // the 9.1 kbp three-site carrier: positions and ratios from the paper's main text; the rest are tagged placeholders
   var DP = {
-    A:47,                                // pA, DNA level: assumed, from the 10 kbp folding ratios (32.7 pA is 0.6 to 0.8 of the level)
+    A:0,                                 // pA, a fixed DNA level; 0 computes it from the rod model below
+    dDNA:2.8,                            // nm, effective rod diameter (2.0 nm helix plus hydration and counterions): assumed
+    Aref:47,                             // pA, the DNA level at the paper-conditions preset (from the 10 kbp folding ratios): assumed; sets how the peaks scale
     foldAmp:32.7, foldSd:9.9,            // pA, extra level of a folded event (10 kbp value)
+    kappa:0.7, sigv:0.7, lam:0.05,        // chain dynamics: speed-up, fluctuation, and correlation length (of the contour), fitted to the paper's positions
     fext0:0.05, fext1:0.25,              // fraction of the event a fold covers: assumed
     sites:[
       {name:"ORF1b or first variant site", design:0.18, mu:0.21, sd:0.07, am:51.1, asd:13.9, wm:23, wsd:12, tagPos:"paper", tagPk:"assumed"},
@@ -662,30 +964,70 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     var tau = P.taus*Math.exp(0.35*R.z() - 0.06125), n = Math.max(1, Math.round(tau/dt));
     var pr = {n:n, A:sp.dI, segs:[], sp:two ? 2 : 1, nb:0, folded:false};
     if(S.mol === "protein") return pr;
-    var Aa = DP.A*1e-12; pr.A = Aa;
+    var Aa = P.A_dna*1e-12, kA = P.kA; pr.A = Aa;
     var together = R.u() < S.occ, fold = R.u() < S.fold, fext = DP.fext0 + (DP.fext1 - DP.fext0)*R.u(), fz = R.z(), mirror = R.u() < 0.5 && S.orient === "either";
+    var Tg = (S.mol === "dnab" && S.posmode === "model") ? speedProfile(R) : null;
     if(S.mol === "dnab"){
+      var cand = [];
       for(var j=0;j<DP.sites.length;j++){
         var q = DP.sites[j], uo = R.u(), occ = S.bind === "together" ? together : uo < S.occ, zp = R.z(), za = R.z(), zw = R.z();
         if(!occ) continue;
-        var f = Math.min(1, Math.max(0, q.mu + q.sd*zp)); if(mirror) f = 1 - f;
-        var amp = Math.max(1, q.am + q.asd*za), wus = Math.max(4, q.wm + q.wsd*zw), wn = Math.min(n, Math.max(2, Math.round(wus*1e-6*FS)));
-        var a = Math.max(0, Math.min(n - wn, Math.round(f*n - wn/2)));
-        pr.segs.push({a:a, b:a+wn, amp:Aa + amp*1e-12, f:f, site:j+1}); pr.nb++;
+        var sj = mirror ? 1 - q.design : q.design, f = Tg ? tOfS(Tg, sj) : Math.min(1, Math.max(0, q.mu + q.sd*zp)); if(!Tg && mirror) f = 1 - f;
+        cand.push({j:j, s:sj, f:f, amp:Math.max(1, q.am + q.asd*za), wus:Math.max(4, q.wm + q.wsd*zw)});
       }
+      // the chain cannot pass a target further along its contour before one nearer the leading end, so the times keep the order of the contour
+      if(!Tg && cand.length > 1){ var fs = cand.map(function(c){ return c.f; }).sort(function(x,y){ return x - y; }), bys = cand.slice().sort(function(x,y){ return x.s - y.s; }); bys.forEach(function(c, k){ c.f = fs[k]; }); }
+      cand.forEach(function(c){
+        var wn = Math.min(n, Math.max(2, Math.round(c.wus*1e-6*FS))), a = Math.max(0, Math.min(n - wn, Math.round(c.f*n - wn/2)));
+        pr.segs.push({a:a, b:a+wn, amp:Aa + c.amp*1e-12*kA, f:(a + wn/2)/n, s:c.s, site:c.j+1}); pr.nb++;
+      });
+      pr.Tg = Tg; if(!Tg) pr.knots = makeKnots(pr.segs);
     }
-    if(fold){ pr.segs.push({a:0, b:Math.max(2, Math.round(fext*n)), amp:Aa + Math.max(0, DP.foldAmp + DP.foldSd*fz)*1e-12, fold:true}); pr.folded = true; }
+
+    if(fold){ pr.segs.push({a:0, b:Math.max(2, Math.round(fext*n)), amp:Aa + Math.max(0, DP.foldAmp + DP.foldSd*fz)*1e-12*kA, fold:true}); pr.folded = true; }
     if(pr.nb > 0) pr.sp = 2;
     return pr;
   }
+  // how fast the chain moves along its contour: v = v0 (1 + kappa s) exp(e(s)), with e a correlated noise along the chain
+  var MG = 80;
+  function speedProfile(R){
+    var kap = DP.kappa, sv = DP.sigv, lam = Math.max(1e-3, DP.lam), rho = Math.exp(-1/(MG*lam)), e = 0, T = new Float64Array(MG+1), prev = 0, acc = 0;
+    for(var i=0;i<=MG;i++){
+      var z = R.z(); e = i === 0 ? sv*z : rho*e + Math.sqrt(1 - rho*rho)*sv*z;
+      var inv = 1/((1 + kap*i/MG)*Math.exp(e)); if(i > 0) acc += 0.5*(inv + prev)/MG; T[i] = acc; prev = inv;
+    }
+    for(var k=0;k<=MG;k++) T[k] /= acc;
+    return T;
+  }
+  function tOfS(T, s){ var x = Math.min(1, Math.max(0, s))*MG, i = Math.min(MG-1, Math.floor(x)); return T[i] + (T[i+1] - T[i])*(x - i); }
+  function makeKnots(segs){
+    var k = segs.filter(function(q){ return !q.fold && q.s > 0.001 && q.s < 0.999; }).map(function(q){ return [q.s, q.f]; }).sort(function(a,b){ return a[0] - b[0]; });
+    for(var i=0;i<k.length;i++){ var lo = i ? k[i-1][1] + 1e-4 : 1e-4; if(k[i][1] < lo) k[i][1] = lo; if(k[i][1] > 1 - 1e-4) k[i][1] = 1 - 1e-4; }
+    return k;
+  }
+  // the fraction of the contour that has passed the pore at a fraction tf of the event, for this passage
+  function sOfT(pr, tf){
+    tf = Math.min(1, Math.max(0, tf));
+    if(pr && pr.Tg){ var T = pr.Tg, lo = 0, hi = MG; while(hi - lo > 1){ var m = (lo + hi) >> 1; if(T[m] <= tf) lo = m; else hi = m; } return (lo + (tf - T[lo])/Math.max(1e-12, T[hi] - T[lo]))/MG; }
+    var kn = pr && pr.knots ? pr.knots : null; if(!kn || !kn.length) return tf;
+    var t0 = 0, s0 = 0;
+    for(var i=0;i<kn.length;i++){ var t1 = kn[i][1], s1 = kn[i][0]; if(tf <= t1) return s0 + (s1 - s0)*(tf - t0)/Math.max(1e-12, t1 - t0); t0 = t1; s0 = s1; }
+    return s0 + (1 - s0)*(tf - t0)/Math.max(1e-12, 1 - t0);
+  }
+  // DNA level by a rod in a cylindrical pore: the rod blocks a fraction r of the channel but not the access resistance
+  function dnaLevelPA(P){
+    if(DP.A > 0) return DP.A;
+    var r = Math.min(0.95, Math.pow(DP.dDNA*1e-9/P.d, 2)), Rch = 4*P.L/(Math.PI*P.d*P.d), Racc = 1/P.d;
+    return P.I0*Rch*r/(Rch + Racc*(1 - r))*1e12;
+  }
   function dnaSpecies(P){
     var D = 1.3e-12, mu = 3.2e-8, o = {a:2e-9, D:D, mu:mu, fits:P.d >= 4e-9, dna:true, x:NaN, F:NaN};   // D scaled from lambda DNA (4.7e-13 at 48.5 kbp)
-    o.dI = o.fits ? DP.A*1e-12 : 0; o.diff = 4*D*(P.d/2); o.drift = mu*P.I0/SIGMA; o.rate = o.fits ? EFF*P.cn*(o.diff + o.drift) : 0;
+    o.dI = o.fits ? P.A_dna*1e-12 : 0; o.diff = 4*D*(P.d/2); o.drift = mu*P.I0/SIGMA; o.rate = o.fits ? EFF*P.cn*(o.diff + o.drift) : 0;
     return o;
   }
   function bigPA(P){
     if(S.mol === "protein") return Math.max(P.s1.dI, P.s2 ? P.s2.dI : 0)*1e12;
-    var m = DP.A; if(S.mol === "dnab") DP.sites.forEach(function(q){ m = Math.max(m, DP.A + q.am + 1.5*q.asd); }); return m;
+    var m = P.A_dna; if(S.mol === "dnab") DP.sites.forEach(function(q){ m = Math.max(m, P.A_dna + (q.am + 1.5*q.asd)*P.kA); }); return m;
   }
 
   // ---------- the physics ----------
@@ -700,22 +1042,25 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     return o;
   }
   function physics(){
-    NSIG = S.nsig;
+    NSIG = S.nsig; SIGMA = sigmaOf(S.salt);
     var P = {d:S.d*1e-9, L:S.L*1e-9, V:S.V*1e-3};
     P.geo = 4*P.L/(Math.PI*P.d*P.d) + 1/P.d;
     P.G = SIGMA/P.geo; P.I0 = P.G*P.V; P.Leff = P.L + 0.8*P.d;
     P.Bw = S.B*1e3; P.tauf = 1/(2*Math.PI*P.Bw);
     P.Sn = 4*KT*P.G + SEXC*S.nf; P.sig = Math.sqrt(P.Sn*Math.PI*P.Bw/2);     // rms noise after the filter
     P.cn = S.c*1000*NA; P.taus = S.tau*1e-6;
+    P.A_dna = dnaLevelPA(P); P.kA = P.A_dna/DP.Aref;
     P.s1 = S.mol === "protein" ? species(S.a, P) : dnaSpecies(P); P.s2 = (S.mol === "protein" && S.mix) ? species(S.a2, P) : null;
     P.R = P.s1.rate + (P.s2 ? P.s2.rate : 0);
     P.f2 = P.R > 0 && P.s2 ? P.s2.rate/P.R : 0;
     P.Robs = P.R > 0 ? 1/(1/P.R + P.taus) : 0;
     // the library: each event is run through the same filter and the same detector as the live stream
+    var posAcc = [{n:0,sum:0,sum2:0},{n:0,sum:0,sum2:0},{n:0,sum:0,sum2:0}];
     var lib = {sp:[], dep:[], det:0}, dt = 1/FS, al = 1 - Math.exp(-dt/P.tauf), sIn = P.sig*Math.sqrt((2-al)/al);
     var thr = -NSIG*P.sig, rel = -2*P.sig, tail = Math.min(Math.ceil(6*P.tauf/dt), 500), mHold = Math.max(2, Math.ceil(2*P.tauf/dt));
     for(var i=0;i<NLIB;i++){
       var two = P.s2 && P.s2.fits && US[i] < P.f2, pr = makeProf(P, seededR(i*2654435 + 12345), two);
+      if(S.mol === "dnab") pr.segs.forEach(function(q){ if(!q.fold){ var pa = posAcc[q.site-1]; pa.n++; pa.sum += q.f; pa.sum2 += q.f*q.f; } });
       var nOn = Math.min(pr.n, LMAX - tail), n = Math.min(LMAX, nOn + tail);
       var y = P.sig*LZ[i*(LMAX+1) + LMAX], inDet = false, sum = 0, cnt = 0, hs = 0, hc = 0, got = false, off = i*(LMAX+1);
       for(var k=0;k<n;k++){
@@ -727,6 +1072,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
       if(inDet) got = true;
       if(got){ lib.det++; lib.sp.push(pr.sp); lib.dep.push(-sum/cnt); }
     }
+    P.pos = posAcc.map(function(a){ var m = a.n ? a.sum/a.n : NaN; return {n:a.n, mean:m, sd:a.n ? Math.sqrt(Math.max(0, a.sum2/a.n - m*m)) : NaN}; });
     P.lib = lib;
     return P;
   }
@@ -765,7 +1111,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   function restart(seed){
     rngSeed(seed || ((Math.random()*4e9)|0)); spare = null;
     st.buf.fill(0); st.w = 0; st.t = 0; st.y = 0; st.ev = null; st.nb = 0; st.bmin = Infinity; st.bmax = -Infinity; st.bc = 0; st.evN = 0; clearCounts();
-    if(PP) stepSamples(NS, PP);           // fill the window, so the record is never blank
+    if(PP && S.view !== "slow") stepSamples(NS, PP);   // fill the window so the record is not blank (the slow-motion view fills it from the background stream, so it starts sooner)
     st.nb = 0; st.evN = 0; st.bmin = Infinity; st.bmax = -Infinity; st.bc = 0; st.t = 0; clearCounts(); smNew();
   }
 
@@ -798,16 +1144,19 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     if(S.mol === "dna") return ["DNA carrier", ""];
     return ["protein 1", "protein 2"];
   }
+  function nsd(v){ return String(parseFloat(v.toFixed(1))); }
   function speedName(v){ return v === 0.25 ? "¼×" : v + "×"; }
-  function curSpeed(){ return S.view === "slow" ? 10 : (S.view === "long" ? S.spLong : S.spLive); }
+  function curSpeed(){ return S.view === "slow" ? (S.mol === "protein" ? 10 : 3) : (S.view === "long" ? S.spLong : S.spLive); }
 
   // ---------- slow motion: one passage, particle and current from the same clock ----------
-  var SM = {t:0, PLAY:6, HOLD:1, sp:1, side:1, noise:new Float32Array(NONE), ys:new Float32Array(NONE), ideal:new Float32Array(NONE), W:1e-3, pre:0, tau:0, dI:0, sigma:0};
+  var SM = {zc:new Float32Array(6000), zt:new Float32Array(6000), tb:null, tbKey:"", t:0, PLAY:6, HOLD:1, sp:1, side:1, noise:new Float32Array(NONE), ys:new Float32Array(NONE), ideal:new Float32Array(NONE), W:1e-3, pre:0, tau:0, dI:0, sigma:0};
   function smNew(){
     SM.t = 0; for(var i=0;i<NONE;i++) SM.noise[i] = gauss();
-    SM.sp = PP && PP.s2 && PP.s2.fits && rnd() < PP.f2 ? 2 : 1; SM.side = rnd() < 0.5 ? -1 : 1; SM.seed = ((rnd()*4e9)|0) + 1; SM.prof = null;
+    SM.sp = PP && PP.s2 && PP.s2.fits && rnd() < PP.f2 ? 2 : 1; SM.side = rnd() < 0.5 ? -1 : 1; SM.seed = ((rnd()*4e9)|0) + 1; SM.prof = null; SM.tbKey = "";
+    for(var q=0;q<SM.zc.length;q++){ SM.zc[q] = gauss(); SM.zt[q] = gauss(); }
   }
   function smBuild(P){
+    if(SM.cP === P && SM.cSeed === SM.seed && SM.prof) return;       // the passage only changes when a setting or the random seed does
     var two = SM.sp === 2 && P.s2 && P.s2.fits, sp = two ? P.s2 : P.s1, R = seededR(SM.seed), first = true;
     R.z = (function(r){ return function(){ if(first){ first = false; return 0.175; } return gaussFrom(r); }; })(mulberry(SM.seed + 1));   // the first draw sets the dwell to its mean
     SM.prof = makeProf(P, R, two);
@@ -819,6 +1168,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
       var tt = j*dt, ix = Math.floor((tt - SM.pre)*FS), x = (sp.fits && tt >= SM.pre && ix < SM.prof.n) ? -blockAt(SM.prof, ix) : 0; SM.ideal[j] = x;
       y += al*(x + sIn*SM.noise[j] - y); SM.ys[j] = y;
     }
+    SM.cP = P; SM.cSeed = SM.seed;
   }
   function smProgress(){ return Math.min(1, SM.t/SM.PLAY); }
   // where the particle is, in nm from the pore centre (y down), at the time shown on the trace
@@ -831,35 +1181,114 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     return {x:x, y:y, a:a, alpha:alpha, col:SM.sp === 2 ? TH.red : TH.blue, idx:Math.min(NONE-1, Math.floor(smProgress()*(NONE-1))), dI:sp.dI};
   }
 
-  // ---------- the DNA strand through the pore, not to scale (the contour is about 3.1 µm) ----------
-  function dnaCart(g, P, slow, s, cx, cy, top, bot, pw, W, H){
-    var Lc = slow ? 1.7*H : 0.86*H, rb = Math.max(3.5, 2.8*s), pr = null, lead;
-    g.save();
+  // ---------- the DNA as a worm-like chain: coil on the cis side, tail on the trans side, and an inset at the pore to scale ----------
+  var stcCv = $("stc");
+  function buildTubes(lp){
+    var key = SM.seed + "|" + lp.toFixed(2) + "|" + S.L.toFixed(1); if(SM.tbKey === key && SM.tb) return SM.tb;
+    var Lc = BP*RISE, l0 = Math.min(20, Math.max(1.5, lp/4)), K = Math.ceil(Lc/l0) + 3, L = S.L, sd = Math.sqrt(l0/lp), Rb = Math.min(2.2*rgWLC(Lc, lp), 560);   // the angle diffuses by l0/lp per step in a plane
+    var tb = {l0:l0, cx:new Float32Array(K+1), cy:new Float32Array(K+1), tx:new Float32Array(K+1), ty:new Float32Array(K+1)};
+    var x = 0, y = L/2, th = Math.PI/2; tb.cx[0] = x; tb.cy[0] = y;
+    for(var k=1;k<=K;k++){ th += sd*SM.zc[k % SM.zc.length]; x += l0*Math.cos(th); y += l0*Math.sin(th); if(y < L/2){ y = L - y; th = -th; } if(x*x + y*y > Rb*Rb) th = Math.atan2(-y, -x) + sd*SM.zc[(k*7) % SM.zc.length]; tb.cx[k] = x; tb.cy[k] = y; }
+    x = 0; y = -L/2; th = -Math.PI/2; tb.tx[0] = x; tb.ty[0] = y;
+    var gam = Math.min(0.2, 0.004*l0);        // the field keeps the tail roughly aligned
+    for(var j=1;j<=K;j++){ th += sd*SM.zt[j % SM.zt.length] - gam*(th + Math.PI/2); x += l0*Math.cos(th); y += l0*Math.sin(th); if(y > -L/2){ y = -L - y; th = -th; } if(x*x + y*y > Rb*Rb) th = Math.atan2(-y, -x) + sd*SM.zt[(j*7) % SM.zt.length]; tb.tx[j] = x; tb.ty[j] = y; }
+    SM.tb = tb; SM.tbKey = key; return tb;
+  }
+  var GP = [0, 0];
+  function gPos(tb, p, L){            // position in nm of the chain at path coordinate p: p < 0 on the cis side, 0 to L in the pore, above L on the trans side
+    var ax, ay, k, i, f;
+    if(p < 0){ ax = tb.cx; ay = tb.cy; k = -p/tb.l0; }
+    else if(p <= L){ GP[0] = 0; GP[1] = L/2 - p; return GP; }
+    else{ ax = tb.tx; ay = tb.ty; k = (p - L)/tb.l0; }
+    i = Math.min(ax.length - 2, Math.floor(k)); f = Math.min(1, k - i);
+    GP[0] = ax[i] + (ax[i+1] - ax[i])*f; GP[1] = ay[i] + (ay[i+1] - ay[i])*f; return GP;
+  }
+  function dnaScene(g, P, slow, W, H){
+    var Lc = BP*RISE, lp = lpEff(), L = S.L, d = S.d, tb = buildTubes(lp), pr = null, tf = 0, s = 0.3, pLead;
+    var sc = H/(slow ? 1150 : 1000), cx = W*0.5, cy = H*0.5;
+    function X(x){ return cx + x*sc; } function Y(y){ return cy - y*sc; }
     if(slow){
-      smBuild(P); pr = SM.prof;
-      lead = cy + ((smProgress()*SM.W - SM.pre)/SM.tau)*Lc;
-      var idx = Math.min(NONE-1, Math.floor(smProgress()*(NONE-1))), depth = Math.max(0, -SM.ys[idx]*1e12), flow = 1 - Math.min(1, depth/Math.max(1e-9, bigPA(P)));
-      g.strokeStyle = TH.teal; g.fillStyle = TH.teal;
-      [-0.38, 0.38].forEach(function(fr){ var xx = cx + fr*pw; g.globalAlpha = 0.2 + 0.7*flow; g.lineWidth = 0.8 + 2.2*flow; arrow(g, xx, top-16, xx, bot+16, 5 + 3*flow); });
-      g.globalAlpha = 1;
-    }else lead = cy + Lc/2;
-    var ya = Math.max(1, Math.min(lead, lead - Lc)), yb = Math.min(H-1, Math.max(lead, lead - Lc));
-    g.strokeStyle = TH.ink; g.lineWidth = Math.max(1.5, 0.9*s); g.beginPath(); g.moveTo(cx, ya); g.lineTo(cx, yb); g.stroke();
+      smBuild(P); pr = SM.prof; tf = (smProgress()*SM.W - SM.pre)/SM.tau;
+      if(tf < 0){ s = 0; pLead = -160*Math.min(1, -tf/Math.max(1e-9, SM.pre/SM.tau)); }
+      else if(tf <= 1){ s = sOfT(pr, tf); pLead = s*Lc; }
+      else{ s = 1; pLead = Lc + (tf - 1)*Lc; }
+    }else pLead = s*Lc;
+    // membrane
+    var mT = Math.max(3, L*sc), pw = Math.max(4, d*sc);
+    g.fillStyle = TH.muted; g.globalAlpha = 0.55; g.fillRect(0, cy - mT/2, cx - pw/2, mT); g.fillRect(cx + pw/2, cy - mT/2, W - cx - pw/2, mT); g.globalAlpha = 1;
+    g.strokeStyle = TH.ink; g.lineWidth = 1; g.strokeRect(0.5, cy - mT/2, cx - pw/2 - 0.5, mT); g.strokeRect(cx + pw/2, cy - mT/2, W - cx - pw/2 - 0.5, mT);
+    // the chain, from its leading end to its trailing end
+    var ds = Math.max(tb.l0*0.5, 3), lw = Math.max(1.4, 2.2*sc);
+    g.strokeStyle = TH.ink; g.lineWidth = lw; g.lineJoin = "round"; g.beginPath();
+    for(var u=0, first=true; u<=Lc; u+=ds){ var q = gPos(tb, pLead - u, L); if(first){ g.moveTo(X(q[0]), Y(q[1])); first = false; } else g.lineTo(X(q[0]), Y(q[1])); }
+    g.stroke();
+    // targets bound along the contour
     var items = [];
     if(S.mol === "dnab"){
-      if(slow && pr) pr.segs.forEach(function(q){ if(!q.fold) items.push({sf:((q.a+q.b)/2)/pr.n, name:"site " + q.site + ", f = " + q.f.toFixed(2)}); });
-      else DP.sites.forEach(function(q,j){ items.push({sf:q.design, name:"site " + (j+1) + ", f = " + q.design.toFixed(2)}); });
+      if(slow && pr) pr.segs.forEach(function(sg){ if(!sg.fold) items.push({s:sg.s, name:"site " + sg.site + ", f = " + sg.f.toFixed(2)}); });
+      else DP.sites.forEach(function(sg, j){ items.push({s:sg.design, name:"site " + (j+1) + ", f = " + sg.design.toFixed(2)}); });
     }
+    var rb = Math.max(3, 3.5*sc);
     items.forEach(function(it){
-      var yy = lead - it.sf*Lc; if(yy < 4 || yy > H-4) return;
-      g.fillStyle = TH.red; g.globalAlpha = 0.9; g.beginPath(); g.arc(cx, yy, rb, 0, 6.2832); g.fill(); g.globalAlpha = 1; g.strokeStyle = TH.ink; g.lineWidth = 0.8; g.stroke();
-      mono(g,11); tag(g, it.name, cx + rb + 6, yy, "left", "middle", TH.red, TH["panel-2"]);
+      var q = gPos(tb, pLead - it.s*Lc, L), bx = X(q[0]), by = Y(q[1]); if(bx < 2 || bx > W-2 || by < 2 || by > H-2) return;
+      g.fillStyle = TH.red; g.globalAlpha = 0.92; g.beginPath(); g.arc(bx, by, rb, 0, 6.2832); g.fill(); g.globalAlpha = 1; g.strokeStyle = TH.ink; g.lineWidth = 0.8; g.stroke();
+      mono(g,11); tag(g, it.name, bx + rb + 5, by, "left", "middle", TH.red, TH["panel-2"]);
     });
+    // the inset: the pore and the chain next to it, to scale
+    var zs = Math.max(90, Math.min(170, H - 16, W*0.3)), zx = W - zs - 8, zy = 8, zsc = zs/70, zcx = zx + zs/2, zcy = zy + zs/2;
+    if(W >= 260){
+      g.save(); g.beginPath(); g.rect(zx, zy, zs, zs); g.clip(); g.fillStyle = TH.panel; g.fillRect(zx, zy, zs, zs);
+      var zm = Math.max(2, L*zsc), zp = Math.max(3, d*zsc);
+      g.fillStyle = TH.muted; g.globalAlpha = 0.55; g.fillRect(zx, zcy - zm/2, zs/2 - zp/2, zm); g.fillRect(zcx + zp/2, zcy - zm/2, zs/2 - zp/2, zm); g.globalAlpha = 1;
+      g.strokeStyle = TH.ink; g.lineWidth = 1; g.strokeRect(zx + 0.5, zcy - zm/2, zs/2 - zp/2 - 0.5, zm); g.strokeRect(zcx + zp/2, zcy - zm/2, zs/2 - zp/2, zm);
+      // ion current through the pore, thinning as the dip deepens
+      if(slow){
+        var idx = Math.min(NONE-1, Math.floor(smProgress()*(NONE-1))), depth = Math.max(0, -SM.ys[idx]*1e12), flow = 1 - Math.min(1, depth/Math.max(1e-9, bigPA(P)));
+        g.strokeStyle = TH.teal; g.fillStyle = TH.teal; [-0.36, 0.36].forEach(function(fr){ var xx = zcx + fr*zp; g.globalAlpha = 0.2 + 0.7*flow; g.lineWidth = 0.8 + 1.6*flow; arrow(g, xx, zcy - zm/2 - 14, xx, zcy + zm/2 + 14, 4 + 2*flow); }); g.globalAlpha = 1;
+      }
+      var foldEnd = pr && pr.folded ? pr.segs.filter(function(sg){ return sg.fold; })[0].b/pr.n : 0, lwz = Math.max(2, 2.2*zsc);
+      function strand(off){
+        g.beginPath(); var first = true;
+        for(var pp=pLead - 0; pp>=pLead - Lc; pp -= 1.2){ if(pp > L + 40 || pp < -45) continue; var q = gPos(tb, pp, L), qx = zcx + (q[0] + off)*zsc, qy = zcy - q[1]*zsc; if(first){ g.moveTo(qx, qy); first = false; } else g.lineTo(qx, qy); }
+        g.stroke();
+      }
+      g.strokeStyle = TH.ink; g.lineWidth = lwz; g.lineJoin = "round"; strand(0);
+      if(slow && pr && pr.folded && tf >= 0 && tf < foldEnd){ strand(2.6); }   // a folded event puts two strands through the pore
+      items.forEach(function(it){ var q = gPos(tb, pLead - it.s*Lc, L), bx = zcx + q[0]*zsc, by = zcy - q[1]*zsc; if(bx < zx - 8 || bx > zx + zs + 8 || by < zy - 8 || by > zy + zs + 8) return;
+        g.fillStyle = TH.red; g.globalAlpha = 0.92; g.beginPath(); g.arc(bx, by, 3.5*zsc, 0, 6.2832); g.fill(); g.globalAlpha = 1; g.strokeStyle = TH.ink; g.lineWidth = 0.8; g.stroke(); });
+      g.restore(); g.strokeStyle = TH.ink; g.lineWidth = 1; g.strokeRect(zx + 0.5, zy + 0.5, zs - 1, zs - 1);
+      mono(g,10); tag(g, "to scale, 70 nm across", zx + 4, zy + zs - 4, "left", "bottom", TH.ink, TH.panel);
+      // where the inset sits in the coil view
+      g.setLineDash([3,3]); g.strokeStyle = TH.muted; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, Math.max(5, 35*sc), 0, 6.2832); g.stroke(); g.setLineDash([]);
+    }
     mono(g,11);
-    tag(g, S.mol === "dnab" ? "9.1 kbp carrier with targets, contour 3.1 µm, not to scale" : "9.1 kbp DNA, contour 3.1 µm, not to scale", 8, 6, "left", "top", TH.ink, TH["panel-2"]);
-    if(slow && pr && pr.folded) tag(g, "folded event", 8, 24, "left", "top", TH.ink, TH["panel-2"]);
-    tag(g, "cis, +", W-8, 6, "right", "top", TH.ink, TH["panel-2"]); tag(g, "trans, −", W-8, H-8, "right", "bottom", TH.ink, TH["panel-2"]);
-    g.restore();
+    tag(g, S.mol === "dnab" ? "9.1 kbp carrier with targets" : "9.1 kbp DNA", 8, 6, "left", "top", TH.ink, TH["panel-2"]);
+    tag(g, "l_p = " + sig3(lp) + " nm, R_g = " + sig3(rgWLC(Lc, lp)) + " nm", 8, 24, "left", "top", TH.ink, TH["panel-2"]);
+    if(slow && pr && pr.folded) tag(g, "folded event", 8, 42, "left", "top", TH.ink, TH["panel-2"]);
+    var sb = 200*sc; g.strokeStyle = TH.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(10, H-10); g.lineTo(10 + sb, H-10); g.stroke(); tag(g, "200 nm", 10 + sb/2, H-14, "center", "bottom", TH.ink, TH["panel-2"]);
+    tag(g, "cis, −", 8, cy - mT/2 - 6, "left", "bottom", TH.ink, TH["panel-2"]); tag(g, "trans, +", 8, cy + mT/2 + 6, "left", "top", TH.ink, TH["panel-2"]);
+  }
+  // chain position against time for the passage on screen
+  function drawST(P){
+    if(S.mol === "protein" || !stcCv) return;
+    var f = fit(stcCv), g = f.g, W = f.w, H = f.h; if(W < 60 || H < 60) return;
+    var L = 54, R = 14, T = 10, B = 34, pw = W-L-R, ph = H-T-B;
+    g.fillStyle = TH.panel; g.fillRect(0,0,W,H);
+    var pr = SM.prof; if(!pr) return;
+    function X(t){ return L + t*pw; } function Y(sv){ return T + (1 - sv)*ph; }
+    g.strokeStyle = TH.grid; g.lineWidth = 1; mono(g,11); g.fillStyle = TH.muted;
+    for(var v=0; v<=1.0001; v+=0.25){ var yy = Y(v); g.beginPath(); g.moveTo(L,yy); g.lineTo(L+pw,yy); g.stroke(); g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(v.toFixed(2).replace(/0$/,"").replace(/\.$/,""), L-6, yy); g.textAlign = "center"; g.textBaseline = "top"; g.fillText(v.toFixed(2).replace(/0$/,"").replace(/\.$/,""), X(v), T+ph+5); }
+    g.fillText("fraction of the event time", L+pw/2, T+ph+18);
+    g.save(); g.translate(12, T+ph/2); g.rotate(-Math.PI/2); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("fraction of the contour", 0, 0); g.restore();
+    g.strokeStyle = TH["ink-2"]; g.lineWidth = 1.2; g.setLineDash([5,4]); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(1), Y(1)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = TH.blue; g.lineWidth = 2; g.beginPath(); for(var i=0;i<=100;i++){ var t = i/100, sv = sOfT(pr, t); if(i) g.lineTo(X(t), Y(sv)); else g.moveTo(X(t), Y(sv)); } g.stroke();
+    if(S.mol === "dnab"){
+      DP.sites.forEach(function(sg){ g.strokeStyle = TH.red; g.lineWidth = 1.5; g.beginPath(); g.arc(X(sg.mu), Y(sg.design), 4, 0, 6.2832); g.stroke(); });   // the paper's mean positions
+      pr.segs.forEach(function(sg){ if(sg.fold) return; g.fillStyle = TH.red; g.beginPath(); g.arc(X(sg.f), Y(sg.s), 4.5, 0, 6.2832); g.fill(); });
+    }
+    var tf = Math.min(1, Math.max(0, (smProgress()*SM.W - SM.pre)/SM.tau));
+    g.fillStyle = TH.teal; g.beginPath(); g.arc(X(tf), Y(sOfT(pr, tf)), 4, 0, 6.2832); g.fill();
+    mono(g,10); tag(g, "constant speed", X(0.55), Y(0.55)+16, "left", "top", TH["ink-2"], TH.panel);
   }
 
   // ---------- cartoon: to scale ----------
@@ -867,6 +1296,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   function drawCart(P){
     var f = fit(cartCv), g = f.g, W = f.w, H = f.h; if(W < 60 || H < 60) return;
     g.fillStyle = TH["panel-2"]; g.fillRect(0,0,W,H);
+    if(S.mol !== "protein"){ dnaScene(g, P, S.view === "slow", W, H); return; }
     var slow = S.view === "slow", dn = S.d, Ln = S.L, an = S.a, a2n = S.mix ? S.a2 : 0, amax = Math.max(an, a2n);
     if(S.mol !== "protein"){ an = 0; a2n = 0; amax = 6; }
     var appr = Math.max(12, 1.6*amax);
@@ -884,9 +1314,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     }
     var fits1 = P.s1.fits;
     mono(g,11); g.strokeStyle = TH.ink; g.fillStyle = TH.ink; g.lineWidth = 1;
-    if(S.mol !== "protein"){
-      dnaCart(g, P, slow, s, cx, cy, top, bot, pw, W, H);
-    }else if(slow){
+    if(slow){
       smBuild(P);
       var pt = smPart(P);
       // ion current through the pore: the arrows thin out as the particle blocks it, from the same measured trace
@@ -969,7 +1397,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
       g.strokeStyle = spc === 2 ? TH.red : TH.blue; g.fillStyle = g.strokeStyle; g.lineWidth = 1.8; g.beginPath();
       for(var px3=0; px3<pw; px3++){ if(colS[px3] !== spc || mins[px3] > 1e8) continue; var xq = L + px3 + 0.5; g.moveTo(xq, Y(Math.min(maxs[px3],hi))); g.lineTo(xq, Y(Math.max(mins[px3],lo))); }
       g.stroke();
-      for(var px4=0; px4<pw; px4++){ if(colS[px4] !== spc) continue; var xm = L + px4 + 0.5; g.beginPath(); g.moveTo(xm, T+2); g.lineTo(xm-3.5, T-5+9); g.lineTo(xm+3.5, T-5+9); g.closePath(); g.fill(); }
+      for(var px4=0; px4<pw; px4++){ if(colS[px4] !== spc) continue; var xm = L + px4 + 0.5; g.beginPath(); if(spc === 2){ g.moveTo(xm, T+1); g.lineTo(xm+4, T+5); g.lineTo(xm, T+9); g.lineTo(xm-4, T+5); } else { g.moveTo(xm, T+2); g.lineTo(xm-3.5, T+9); g.lineTo(xm+3.5, T+9); } g.closePath(); g.fill(); }
     });
     if(yt > T && yt < T+ph) tag(g, NSIG + "σ", L+pw-4, yt-3, "right", "bottom", TH.red, TH.panel);
     P.longCount = [sp1, sp2];
@@ -1016,6 +1444,8 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
         g.strokeStyle = spc === 2 ? TH.red : TH.blue; g.lineWidth = 1.6; g.beginPath();
         for(var pc=0; pc<pw; pc++){ if(colS[pc] !== spc) continue; var xq = L + pc + 0.5; g.moveTo(xq, Y(Math.min(maxs[pc],hi))); g.lineTo(xq, Y(Math.max(mins[pc],lo))); }
         g.stroke();
+        g.fillStyle = g.strokeStyle;
+        for(var pm=0; pm<pw; pm++){ if(colS[pm] !== spc || (pm > 0 && colS[pm-1] === spc)) continue; var xk = L + pm + 1; g.beginPath(); if(spc === 2){ g.moveTo(xk, T+1); g.lineTo(xk+4, T+5); g.lineTo(xk, T+9); g.lineTo(xk-4, T+5); } else { g.moveTo(xk, T+2); g.lineTo(xk-3.5, T+9); g.lineTo(xk+3.5, T+9); } g.closePath(); g.fill(); }
       });
       P.liveCount = [c1, c2];
       if(yt > T && yt < T+ph) tag(g, NSIG + "σ", L+pw-4, yt-3, "right", "bottom", TH.red, TH.panel);
@@ -1051,10 +1481,11 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   // ---------- histogram of the depths counted so far ----------
   var sideCv = $("side");
   function drawSide(P){
+    if(S.mol !== "protein") drawST(P);
     var f = fit(sideCv), g = f.g, W = f.w, H = f.h; if(W < 60 || H < 60) return;
     var L = 46, R = 12, T = 12, B = 34, pw = W-L-R, ph = H-T-B;
     g.fillStyle = TH.panel; g.fillRect(0,0,W,H);
-    var big = S.mol === "protein" ? Math.max(P.s1.dI, P.s2 && P.s2.fits ? P.s2.dI : 0)*1e12 : (P.s1.fits ? DP.A : 0);
+    var big = S.mol === "protein" ? Math.max(P.s1.dI, P.s2 && P.s2.fits ? P.s2.dI : 0)*1e12 : (P.s1.fits ? P.A_dna : 0);
     if(big <= 0){ tag(g, "no events: the protein does not enter the pore", W/2, H/2, "center", "middle", TH.red, TH.panel); return; }
     var xmax = big*1.3, w = xmax/NB, c1 = new Array(NB).fill(0), c2 = new Array(NB).fill(0), e = new Array(NB).fill(0);
     for(var i=0;i<st.dep.length;i++){ var b = Math.floor(st.dep[i]/w); if(b < 0 || b >= NB) continue; (st.sp[i] === 2 ? c2 : c1)[b]++; }
@@ -1073,6 +1504,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
       var x0 = X(j*w), x1 = X((j+1)*w), yb = Yc(0), y1 = Yc(c1[j]), y2 = Yc(c1[j]+c2[j]);
       g.globalAlpha = 0.75; g.fillStyle = TH.blue; g.fillRect(x0, y1, x1-x0-1, yb-y1);
       g.fillStyle = TH.red; g.fillRect(x0, y2, x1-x0-1, y1-y2); g.globalAlpha = 1;
+      if(y1 - y2 > 2){ g.save(); g.beginPath(); g.rect(x0, y2, x1-x0-1, y1-y2); g.clip(); g.strokeStyle = TH.panel; g.globalAlpha = 0.6; g.lineWidth = 1; var hh = y1 - y2; for(var hx = x0 - hh; hx < x1; hx += 5){ g.beginPath(); g.moveTo(hx, y1); g.lineTo(hx + hh, y2); g.stroke(); } g.restore(); }
     }
     g.strokeStyle = TH.ink; g.lineWidth = 1.4; g.beginPath();
     for(var m=0;m<NB;m++){ var xa = X(m*w), xb = X((m+1)*w), yt = Yc(c1[m]+c2[m]); if(m===0) g.moveTo(xa, Yc(0)); g.lineTo(xa, yt); g.lineTo(xb, yt); }
@@ -1106,7 +1538,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   }
   function liveHist(P){
     if(!P.s1.fits || P.R <= 0) return "";
-    var t = fmtDur(st.tCount), arr = st.nStart, det = st.nDet, how = S.view === "slow" ? "counted in the background at 10× real time" : "counted";
+    var t = fmtDur(st.tCount), arr = st.nStart, det = st.nDet, how = S.view === "slow" ? "counted in the background at " + (S.mol === "protein" ? 10 : 3) + "× real time" : "counted";
     return "Events " + how + " over " + t.join(" ") + " under these settings: " + arr + " arrived, " + det + " detected, including any noise spikes that passed " + NSIG + "σ (" + sig3(P.lib.det/NLIB*100) + " per cent of arrivals expected). The dashed line is the expected shape.";
   }
   var lastCap = 0;
@@ -1127,12 +1559,14 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     var s1 = P.s1, s2 = P.s2, dna = S.mol !== "protein";
     var i0 = fmtCur(P.I0); setRO("roI0", i0[0], i0[1] + ", G = " + sig3(P.G*1e9) + " nS");
     if(s1.fits){
-      var dI = fmtCur(s1.dI); setRO("roDI", dI[0], dI[1] + (dna ? ", assumed, not computed" : ", true depth"));
+      var dI = fmtCur(s1.dI); setRO("roDI", dI[0], dI[1] + (dna ? (DP.A > 0 ? ", fixed value" : ", from the rod model") : ", true depth"));
       $("roFrac").textContent = sig3(s1.dI/P.I0*100);
       var att = 1 - Math.exp(-P.taus/P.tauf);
       $("roSNR").textContent = sig3(s1.dI*att/P.sig);
     }else{ setRO("roDI", "–", "does not enter"); $("roFrac").textContent = "–"; $("roSNR").textContent = "–"; }
-    $("kDI").textContent = dna ? "DNA level (parameter)" : "Dip depth, protein 1";
+    $("kDI").textContent = dna ? "DNA level" : "Dip depth, protein 1";
+    $("roFracN").innerHTML = dna ? "per cent of <em>I</em><sub>0</sub>, DNA level" : "per cent of <em>I</em><sub>0</sub>, protein 1"; $("roSNRn").textContent = dna ? "DNA level, after the filter" : "protein 1, after the filter";
+    var occL = document.querySelector('label[for="occ"]'); if(occL) occL.textContent = S.bind === "together" ? "Probability all three bind" : "Binding probability per site";
     if(S.mol === "dnab"){
       $("kDI2").textContent = "Events with a peak"; $("roBox2").classList.remove("off");
       setRO("roDI2", sig3((S.bind === "together" ? S.occ : 1 - Math.pow(1 - S.occ, 3))*100), S.bind === "together" ? "per cent expected, all three together" : "per cent expected, three sites");
@@ -1169,21 +1603,34 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     $("roSepBox").classList.toggle("off", !isFinite(sepVal));
     $("roSep").textContent = isFinite(sepVal) ? sig3(sepVal) : "–";
     var nm = spNames(), two2 = S.mix || S.mol === "dnab";
-    $("legP2").hidden = !two2; $("legP1t").textContent = nm[0]; $("legP2t").textContent = nm[1] || "protein 2"; $("legThr").textContent = "detection threshold, " + sig3(S.nsig) + "σ"; $("legSp1").textContent = nm[0] + " events"; $("legSp2").textContent = nm[1] + " events";
-    $("occ").parentNode.hidden = S.mol !== "dnab"; $("orient").parentNode.hidden = S.mol !== "dnab"; $("bind").parentNode.hidden = S.mol !== "dnab"; $("fold").parentNode.hidden = !dna;
+    $("legP2").hidden = !two2; $("legP1t").textContent = nm[0]; $("legP2t").textContent = nm[1] || "protein 2"; $("legThr").textContent = "detection threshold, " + nsd(S.nsig) + "σ"; $("legSp1").textContent = nm[0] + " events"; $("legSp2").textContent = nm[1] + " events";
+    $("occ").parentNode.hidden = S.mol !== "dnab"; $("orient").parentNode.hidden = S.mol !== "dnab"; $("bind").parentNode.hidden = S.mol !== "dnab"; $("posmode").parentNode.hidden = S.mol !== "dnab"; $("fold").parentNode.hidden = !dna;
     $("a").disabled = dna; $("mix").disabled = dna; $("params").hidden = !dna;
-    $("molNote").textContent = S.mol === "protein" ? "Spheres, with a depth computed from the pore geometry." : "Signal amplitudes are the paper’s empirical values in pA, not computed. Its dwell time, noise, and electrolyte (2 mol dm⁻³ LiCl, a quartz nanopipette) are not given in the main text, so the model keeps its own 0.1 mol dm⁻³ KCl membrane pore and you set the dwell and the noise.";
+    $("molNote").textContent = S.mol === "protein" ? "Spheres, with a depth computed from the pore geometry." : "Signal amplitudes are the paper’s empirical values in pA, not computed. Its dwell time, noise, and electrolyte (2 mol dm⁻³ LiCl, a quartz nanopipette) are not given in the main text, so the model keeps its own KCl membrane pore (the salt is a control) and you set the dwell and the noise.";
     $("legIdeal").hidden = S.view !== "slow"; $("legSp").hidden = !((S.view === "long" || S.view === "live") && (S.mix || S.mol === "dnab")); $("win").hidden = S.view !== "long"; $("legCur").textContent = S.view === "long" ? "decimated current, minimum to maximum" : "measured current change"; $("cardMain").classList.toggle("slow", S.view === "slow");
-    $("roCap").textContent = "0.1 mol dm⁻³ KCl, 25 °C. One in ten molecules that reach the pore threads through.";
+    $("roCap").textContent = sig3(S.salt) + " mol dm⁻³ KCl (" + sig3(SIGMA) + " S m⁻¹), 25 °C. One in ten molecules that reach the pore threads through.";
+    $("polyCard").hidden = !dna; $("lpx").parentNode.hidden = !dna;
+    if(dna){
+      var Lc = BP*RISE, lp = lpEff(), Rg = rgWLC(Lc, lp), xi = LB/CHG;
+      $("roLc").textContent = sig3(Lc/1000); $("roLp").textContent = sig3(lp); $("roLpN").textContent = S.lpx > 0 ? "nm, your what-if value" : "nm, 46 nm plus the electrostatic term at this salt";
+      $("roKuhn").textContent = sig3(2*lp); $("roRg").textContent = sig3(Rg); $("roRgN").textContent = "nm, " + sig3(Rg/(S.d)) + " times the pore diameter";
+      $("roLD").textContent = sig3(debyeNm(S.salt)); $("roQ").textContent = sig3(2/xi/RISE);
+      $("posHost").hidden = S.mol !== "dnab";
+      if(S.mol === "dnab"){
+        var rows = DP.sites.map(function(sg, j){ var m = P.pos[j]; return "<tr><td>" + (j+1) + "</td><td>" + sg.design.toFixed(2) + "</td><td>" + (m.n ? m.mean.toFixed(3) + " ± " + m.sd.toFixed(3) : "–") + "</td><td>" + sg.mu.toFixed(2) + " ± " + sg.sd.toFixed(2) + "</td></tr>"; });
+        $("posTab").innerHTML = "<table><thead><tr><th>Site</th><th>Design</th><th>" + (S.posmode === "model" ? "Chain model" : "As measured") + "</th><th>Paper</th></tr></thead><tbody>" + rows.join("") + "</tbody></table>";
+      }
+      $("polyCap").textContent = "A 9.1 kbp double helix is " + sig3(Lc/lp) + " persistence lengths long: stiff over about " + sig3(2*lp) + " nm and a coil of about " + sig3(2*Rg) + " nm across, which must unravel to pass through a pore " + sig3(S.d) + " nm wide.";
+    }
     drawCart(P); drawMain(P); drawSide(P); updateCaps(true);
     var geoNm = P.geo*1e-9;
-    $("eq1").textContent = "G = σ / (4L/πd² + 1/d) = " + sig3(SIGMA) + " S m⁻¹ / " + sig3(geoNm) + " nm⁻¹ = " + sig3(P.G*1e9) + " nS;   I₀ = G V = " + sig3(P.G*1e9) + " nS × " + sig3(S.V) + " mV = " + i0[0] + " " + i0[1];
-    if(dna) $("eq2").textContent = "DNA level = " + sig3(DP.A) + " pA, a parameter in pA (assumed from the 10 kbp folding ratios); a bound site adds a peak of its own height above the level at its fractional position along the contour, read as time at constant speed";
-    else if(s1.fits) $("eq2").textContent = "x = a³F / (d²(L + 0.8d)) = " + sig3(s1.x) + " with F = " + sig3(s1.F) + ";   ΔI = I₀ x/(1 + x) = " + fmtCur(s1.dI).join(" ") + ", " + sig3(s1.dI/P.I0*100) + " per cent of I₀";
-    else $("eq2").textContent = "a = " + sig3(S.a) + " nm exceeds 0.9 d = " + sig3(0.9*S.d) + " nm, so the model gives no dip.";
-    if(s1.fits) $("eq3").textContent = "R = η c N_A (4D·d/2 + μI₀/σ) = 0.1 × " + fmtConc(S.c) + " × N_A × (" + sci(s1.diff,2) + " + " + sci(s1.drift,2) + " m³ s⁻¹) = " + sig3(s1.rate) + " s⁻¹ (" + (dna ? "DNA, D scaled from λ-DNA" : "protein 1") + ")";
-    else $("eq3").textContent = "";
-    $("eqNote").textContent = "Idealised: a cylindrical pore in a thin membrane (a nanopipette is conical, so its currents differ but the counting logic is the same), spheres of net charge +" + ZNET + " e, capture as the sum of the diffusion and drift limits with electro-osmosis ignored, and a pore that holds one molecule at a time. Noise is thermal plus one constant excess term and the filter is a single pole, so a real amplifier, with its 1/f and capacitive noise and a Bessel filter, is noisier at high bandwidth. The dwell time is yours to set, and in the slow motion the particle moves at a constant speed through the pore. The measured depth is the mean current over the stretch below the threshold, so a dip shorter than the filter time constant reads shallower than its true depth. A dip is detected when it passes " + sig3(S.nsig) + "σ, and a noise spike that does so is counted too." + (dna ? " For the DNA, the capture uses a diffusion coefficient scaled from λ-DNA and the free-solution mobility of DNA, the carrier-bound peaks are placed at the paper’s measured positions with its spreads, and folded events add a sub-level of 32.7 ± 9.9 pA near the start, the 10 kbp value." : "");
+    $("eq1").innerHTML = sy("G") + " = " + sy("sigma","σ") + " / (4" + sy("L") + "/π" + sy("d") + "² + 1/" + sy("d") + ") = " + sig3(SIGMA) + " S m⁻¹ / " + sig3(geoNm) + " nm⁻¹ = " + sig3(P.G*1e9) + " nS;   " + sy("I0","I₀") + " = " + sy("G") + " " + sy("V") + " = " + sig3(P.G*1e9) + " nS × " + sig3(S.V) + " mV = " + i0[0] + " " + i0[1];
+    if(dna) $("eq2").innerHTML = sy("dnaA","DNA level") + " = " + sig3(P.A_dna) + " pA " + (DP.A > 0 ? "(a fixed value, assumed)" : "(rod model, effective diameter " + sig3(DP.dDNA) + " nm, assumed: " + sy("I0","I₀") + " R_ch r / (R_ch + R_acc (1 − r)) with r = (d_DNA/d)² = " + sig3(Math.pow(DP.dDNA/S.d, 2)) + ")") + "; a bound site adds a peak above it, scaled by " + sig3(P.kA) + " from the paper-conditions size, at its fractional position along the contour, read as time";
+    else if(s1.fits) $("eq2").innerHTML = sy("x") + " = " + sy("a") + "³" + sy("F") + " / (" + sy("d") + "²(" + sy("L") + " + 0.8" + sy("d") + ")) = " + sig3(s1.x) + " with " + sy("F") + " = " + sig3(s1.F) + ";   " + sy("dI","ΔI") + " = " + sy("I0","I₀") + " x/(1 + x) = " + fmtCur(s1.dI).join(" ") + ", " + sig3(s1.dI/P.I0*100) + " per cent of I₀" + ((S.a/S.d > 0.6 || S.L < S.d) ? ".   Caution: the blockade formula is approximate here (" + (S.a/S.d > 0.6 ? "tight fit" : "thin membrane") + ")" : "");
+    else $("eq2").innerHTML = "a = " + sig3(S.a) + " nm exceeds 0.9 d = " + sig3(0.9*S.d) + " nm, so the model gives no dip.";
+    if(s1.fits) $("eq3").innerHTML = sy("Rcap","R") + " = " + sy("etaC","η") + " " + sy("c") + " " + sy("NA","N_A") + " (4" + sy("D") + "·d/2 + " + sy("mu","μ") + sy("I0","I₀") + "/" + sy("sigma","σ") + ") = 0.1 × " + fmtConc(S.c) + " × N_A × (" + sci(s1.diff,2) + " + " + sci(s1.drift,2) + " m³ s⁻¹) = " + sig3(s1.rate) + " s⁻¹ (" + (dna ? "DNA, D scaled from λ-DNA" : "protein 1") + ")" + "; drift supplies " + sig3(s1.drift/(s1.diff + s1.drift)*100) + " per cent of the capture";
+    else $("eq3").innerHTML = "";
+    $("eqNote").textContent = "Idealised: a cylindrical pore in a thin membrane (a nanopipette is conical, so its currents differ but the counting logic is the same), spheres of net charge +" + ZNET + " e, capture as the sum of the diffusion and drift limits with electro-osmosis ignored, and a pore that holds one molecule at a time. Noise is thermal plus one constant excess term and the filter is a single pole, so a real amplifier, with its 1/f and capacitive noise and a Bessel filter, is noisier at high bandwidth. The blockade formula (DeBlois and Bean with an effective length) is a first-order approximation: it is least reliable for thin membranes and tight fits, where finite-element models do better. The DNA level follows a rod model, so it scales with the voltage and the salt; the peak sizes are scaled with it, but their dependence on the pore diameter is not modelled. The dwell time is yours to set, and in the slow motion the particle moves at a constant speed through the pore, with the approach and exit drawn for clarity, not as physical paths. The measured depth is the mean current over the stretch below the threshold, so a dip shorter than the filter time constant reads shallower than its true depth. A dip is detected when it passes " + nsd(S.nsig) + "σ, and a noise spike that does so is counted too." + (dna ? " For the DNA, the capture uses a diffusion coefficient scaled from λ-DNA and the free-solution mobility of DNA, the carrier-bound peaks are placed at the paper’s measured positions with its spreads, and folded events add a sub-level of 32.7 ± 9.9 pA near the start, the 10 kbp value." : "");
   }
 
   // ---------- the animation loop: runs while the page is visible, follows the controls at once ----------
@@ -1196,7 +1643,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     var n = Math.floor(st.accum); st.accum -= n; if(n > st.cap) n = st.cap;
     if(n > 0){
       var c0 = performance.now(); stepSamples(n, PP); var ms = performance.now() - c0;
-      if(n > 5000) st.cap = Math.max(2e4, Math.min(CAP, Math.round(n*7/Math.max(0.5, ms))));   // keep each frame's work near 7 ms
+      if(n > 5000) st.cap = Math.max(2e4, Math.min(CAP, Math.round(n*(S.view === "slow" ? 3.5 : 7)/Math.max(0.5, ms))));   // keep each frame's work near 7 ms
     }
     if(S.view === "slow"){
       SM.t += dt; if(SM.t >= SM.PLAY + SM.HOLD) smNew();
@@ -1210,7 +1657,12 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   function buildParams(){
     var host = $("ptab"), rows = [];
     function row(label, items, unit, tag){ rows.push({label:label, items:items, unit:unit, tag:tag}); }
-    row("DNA level", [[DP,"A"]], "pA", "assumed");
+    row("DNA level, fixed value (0 computes it from the rod diameter)", [[DP,"A"]], "pA", "assumed");
+    row("Effective DNA diameter for the rod model", [[DP,"dDNA"]], "nm", "assumed");
+    row("Chain model: speed-up over the translocation, κ", [[DP,"kappa"]], "v = v₀(1 + κ s)", "fitted");
+    row("Chain model: speed fluctuation, relative sd", [[DP,"sigv"]], "of the speed", "fitted");
+    row("Chain model: correlation length of the fluctuation", [[DP,"lam"]], "fraction of the contour", "fitted");
+    row("Reference DNA level (scales the peaks)", [[DP,"Aref"]], "pA", "assumed");
     row("Folded sub-level, mean and sd", [[DP,"foldAmp"],[DP,"foldSd"]], "pA", "reference");
     row("Fold covers, from and to", [[DP,"fext0"],[DP,"fext1"]], "fraction of event", "assumed");
     DP.sites.forEach(function(q, j){
@@ -1221,9 +1673,11 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     var t = document.createElement("table"); t.className = "ptab";
     t.innerHTML = "<thead><tr><th>Parameter</th><th>Value</th><th>Spread</th><th>Unit</th><th>Source</th></tr></thead>";
     var tb = document.createElement("tbody");
-    var names = {paper:"paper, main text", reference:"reference: 10 kbp, not 9.1 kbp", assumed:"assumed, replace from S18 to S22"};
+    var names = {paper:"paper, main text", reference:"reference: 10 kbp, not 9.1 kbp", assumed:"assumed, replace from S18 to S22", fitted:"fitted to the paper's positions"};
     rows.forEach(function(r){
       var tr = document.createElement("tr"), td0 = document.createElement("td"); td0.textContent = r.label; tr.appendChild(td0);
+      var tk = /^DNA level/.test(r.label) ? "p_A" : /^Effective DNA/.test(r.label) ? "p_dD" : /^Reference DNA/.test(r.label) ? "p_Aref" : /speed-up/.test(r.label) ? "p_kappa" : /fluctuation, relative/.test(r.label) ? "p_sigv" : /correlation length/.test(r.label) ? "p_lam" : /^Folded/.test(r.label) ? "p_fold" : /^Fold covers/.test(r.label) ? "p_ext" : /position/.test(r.label) ? "p_pos" : /amplitude/.test(r.label) ? "p_amp" : /width/.test(r.label) ? "p_wid" : null;
+      var tb0 = tk ? makeTipButton(tk) : null; if(tb0) td0.appendChild(tb0);
       [0,1].forEach(function(k){
         var td = document.createElement("td");
         if(r.items[k]){ var inp = document.createElement("input"); inp.type = "number"; inp.step = "any"; inp.value = r.items[k][0][r.items[k][1]]; inp.setAttribute("aria-label", r.label + (k ? ", spread" : ", value"));
@@ -1231,7 +1685,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
         tr.appendChild(td);
       });
       var tdu = document.createElement("td"); tdu.textContent = r.unit; tr.appendChild(tdu);
-      var tdt = document.createElement("td"), sp = document.createElement("span"); sp.className = "tag " + (r.tag === "paper" ? "paper" : (r.tag === "assumed" ? "assumed" : "")); sp.textContent = names[r.tag]; tdt.appendChild(sp); tr.appendChild(tdt);
+      var tdt = document.createElement("td"), sp = document.createElement("span"); sp.className = "tag " + (r.tag === "paper" ? "paper" : (r.tag === "assumed" ? "assumed" : (r.tag === "fitted" ? "fitted" : ""))); sp.textContent = names[r.tag]; tdt.appendChild(sp); tr.appendChild(tdt);
       tb.appendChild(tr);
     });
     t.appendChild(tb); host.appendChild(t);
@@ -1241,10 +1695,13 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   function slider(id){
     $(id).addEventListener("input", function(){ S[id] = MAP[id].f(+this.value); sync(); });
   }
-  ["d","L","V","a","a2","c","tau","B","nf","nsig","occ","fold"].forEach(slider);
+  ["d","L","V","a","a2","c","tau","B","salt","nf","nsig","occ","fold"].forEach(slider);
+  $("lpx").addEventListener("input", function(){ S.lpx = MAP.lpx.f(+this.value); sync(); });
+  $("lpxBtn").addEventListener("click", function(){ S.lpx = 0; sync(); });
   var setMol = group("mol", function(d){ S.mol = d.v; smNew(); sync(); });
   var setOrient = group("orient", function(d){ S.orient = d.v; sync(); });
   var setBind = group("bind", function(d){ S.bind = d.v; sync(); });
+  var setPos = group("posmode", function(d){ S.posmode = d.v; sync(); });
   $("mix").addEventListener("change", function(){ S.mix = this.checked; sync(); });
   var setView = group("view", function(d){ chooseView(d.v); });
   function chooseView(v){ S.view = v; setView(v); setSpeed(String(curSpeed())); st.accum = 0; sync(); }
@@ -1263,39 +1720,86 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     $("aVal").textContent = sig3(S.a) + " nm"; $("a2Val").textContent = S.mix ? sig3(S.a2) + " nm" : "off";
     $("cVal").textContent = fmtConc(S.c); $("tauVal").textContent = fmtT(S.tau); $("BVal").textContent = sig3(S.B) + " kHz";
     $("a2").disabled = !S.mix || S.mol !== "protein";
-    $("nfVal").textContent = "×" + sig3(S.nf); $("nsigVal").textContent = sig3(S.nsig) + " σ"; $("occVal").textContent = sig3(S.occ*100) + " per cent"; $("foldVal").textContent = sig3(S.fold*100) + " per cent";
+    $("saltVal").textContent = sig3(S.salt) + " mol dm⁻³"; $("lpx").value = Math.round(MAP.lpx.inv(lpEff())); $("lpxVal").textContent = sig3(lpEff()) + " nm" + (S.lpx > 0 ? "" : " (dsDNA)");
+    $("nfVal").textContent = "×" + sig3(S.nf); $("nsigVal").textContent = nsd(S.nsig) + " σ"; $("occVal").textContent = sig3(S.occ*100) + " per cent"; $("foldVal").textContent = sig3(S.fold*100) + " per cent";
     paint();
   }
   function apply(o){
     Object.keys(o).forEach(function(k){ S[k] = o[k]; });
-    ["d","L","V","a","a2","c","tau","B","nf","nsig","occ","fold"].forEach(function(k){ $(k).value = Math.round(MAP[k].inv(S[k])); });
-    $("mix").checked = !!S.mix; setView(S.view); setWin(String(S.win)); setMol(S.mol); setOrient(S.orient); setBind(S.bind); smNew();
+    ["d","L","V","a","a2","c","tau","B","salt","nf","nsig","occ","fold"].forEach(function(k){ $(k).value = Math.round(MAP[k].inv(S[k])); });
+    $("mix").checked = !!S.mix; setView(S.view); setWin(String(S.win)); setMol(S.mol); setOrient(S.orient); setBind(S.bind); setPos(S.posmode); smNew();
     sync();
   }
-  $("pDef").addEventListener("click", function(){ apply({mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:false, c:1e-8, tau:300, B:10}); });
-  $("pTwo").addEventListener("click", function(){ apply({mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:true, a2:4.2, c:1e-8, tau:300, B:10}); });
-  $("pFar").addEventListener("click", function(){ apply({mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:true, a2:6, c:1e-8, tau:300, B:10}); });
-  $("pDil").addEventListener("click", function(){ apply({mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:false, c:1e-12, tau:300, B:10}); });
-  $("pSlow").addEventListener("click", function(){ apply({mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:false, c:1e-8, tau:50, B:2}); });
-  $("pDNA").addEventListener("click", function(){ apply({bind:"indep", occ:0.13, mol:"dna", d:15, L:20, V:300, c:2e-10, tau:1000, B:100, nf:0.1, nsig:7, fold:0, mix:false}); });
-  $("pDNAB").addEventListener("click", function(){ apply({bind:"indep", occ:0.13, mol:"dnab", d:15, L:20, V:300, c:2e-10, tau:1000, B:100, nf:0.1, nsig:7, fold:0, mix:false}); });
-  $("pDNA3").addEventListener("click", function(){ apply({mol:"dnab", d:15, L:20, V:300, c:2e-10, tau:1000, B:100, nf:0.1, nsig:7, fold:0, mix:false, occ:0.184, bind:"together"}); });
+  $("pDef").addEventListener("click", function(){ apply({posmode:"measured", salt:0.1, lpx:0, mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:false, c:1e-8, tau:300, B:10}); });
+  $("pTwo").addEventListener("click", function(){ apply({posmode:"measured", salt:0.1, lpx:0, mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:true, a2:4.2, c:1e-8, tau:300, B:10}); });
+  $("pFar").addEventListener("click", function(){ apply({posmode:"measured", salt:0.1, lpx:0, mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:true, a2:6, c:1e-8, tau:300, B:10}); });
+  $("pDil").addEventListener("click", function(){ apply({posmode:"measured", salt:0.1, lpx:0, mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:false, c:1e-12, tau:300, B:10}); });
+  $("pSlow").addEventListener("click", function(){ apply({posmode:"measured", salt:0.1, lpx:0, mol:"protein", nf:1, nsig:5, bind:"indep", d:10, L:20, V:200, a:4, mix:false, c:1e-8, tau:50, B:2}); });
+  $("pDNA").addEventListener("click", function(){ apply({posmode:"measured", salt:0.1, lpx:0, bind:"indep", occ:0.13, mol:"dna", d:15, L:20, V:300, c:2e-10, tau:1000, B:100, nf:0.1, nsig:7, fold:0, mix:false}); });
+  $("pDNAB").addEventListener("click", function(){ apply({posmode:"measured", salt:0.1, lpx:0, bind:"indep", occ:0.13, mol:"dnab", d:15, L:20, V:300, c:2e-10, tau:1000, B:100, nf:0.1, nsig:7, fold:0, mix:false}); });
+  $("pDNA3").addEventListener("click", function(){ apply({posmode:"measured", salt:0.1, lpx:0, mol:"dnab", d:15, L:20, V:300, c:2e-10, tau:1000, B:100, nf:0.1, nsig:7, fold:0, mix:false, occ:0.184, bind:"together"}); });
   $("resetBtn").addEventListener("click", function(){ apply(DEF); });
 
   if(window.matchMedia) try{ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ readTheme(); paint(); }); }catch(e){}
   new MutationObserver(function(){ readTheme(); paint(); }).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
   var obs = new ResizeObserver(function(){ if(PP){ drawCart(PP); drawMain(PP); drawSide(PP); } });
-  [cartCv, mainCv, sideCv].forEach(function(c){ obs.observe(c.parentNode); });
+  [cartCv, mainCv, sideCv, $("stc")].forEach(function(c){ obs.observe(c.parentNode); });
   window.addEventListener("resize", function(){ if(PP){ drawCart(PP); drawMain(PP); drawSide(PP); } });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(PP){ drawCart(PP); drawMain(PP); drawSide(PP); } });
   if("IntersectionObserver" in window) new IntersectionObserver(function(en){ st.onscreen = en[0].isIntersecting; }).observe($("mainBox"));
   buildParams();
+  (function(){
+    var syms = [[$("legThr").parentNode,"thr"],[$("legSp"),"spcol"],[$("legIdeal"),"ideal"],[$("legCur").parentNode,"cur"]];
+    Array.prototype.forEach.call(document.querySelectorAll(".legend .key"), function(k){ if(/expected shape/.test(k.textContent)) syms.push([k,"expected"]); });
+    initTips({
+      labels:[["d","d"],["L","L"],["V","V"],["a","a"],["a2","a2"],["c","c"],["tau","tau"],["B","B"],["salt","salt"],["nf","nf"],["nsig","nsig"],["occ","occ"],["fold","fold"],["lpx","lpx"]],
+      labs:[[$("posmode").previousElementSibling,"posmode"],[$("mol").previousElementSibling,"mol"],[$("orient").previousElementSibling,"orient"],[$("bind").previousElementSibling,"bind"],[$("runBtn").parentNode.previousElementSibling,"run"],[$("speed").previousElementSibling,"speed"],[$("pDef").parentNode.previousElementSibling,"presets"]],
+      after:[["#view","view"]],
+      ro:[["roLc","polyLc"],["roLp","polyLp"],["roKuhn","polyKuhn"],["roRg","polyRg"],["roLD","polyLD"],["roQ","polyQ"],["roI0","I0"],["roDI","DI"],["roDI2","DI2"],["roFrac","Frac"],["roRate","Rate"],["roWait","Wait"],["roTf","Tf"],["roNoise","Noise"],["roSNR","SNR"],["roDet","Det"],["roT500","T500"],["roSep","Sep"]],
+      h2:[[$("polyCard").querySelector("h2"),"polyCard"],[$("mainTitle"),"cartoon"],[$("histCap").previousElementSibling,"hist"]],
+      sym:syms
+    });
+  })();
+
+  // ---------- a link that reopens the current setting, for a slide or a message ----------
+  function stateHash(){
+    var o = [["mol",S.mol],["d",S.d],["L",S.L],["V",S.V],["a",S.a],["a2",S.a2],["mix",S.mix],["c",S.c],["tau",S.tau],["B",S.B],["salt",S.salt],["lpx",S.lpx],["nf",S.nf],["nsig",S.nsig],["occ",S.occ],["fold",S.fold],["orient",S.orient],["bind",S.bind],["posmode",S.posmode],["view",S.view],["win",S.win]];
+    return o.map(function(q){ var v = q[1]; if(typeof v === "number") v = Number(v.toPrecision(5)); return q[0] + "=" + encodeURIComponent(String(v)); }).join("&");
+  }
+  function applyHash(){
+    var h = location.hash.replace(/^#/, ""); if(!h) return;
+    var o = {}; h.split("&").forEach(function(kv){ var i = kv.indexOf("="); if(i > 0){ try{ o[decodeURIComponent(kv.slice(0,i))] = decodeURIComponent(kv.slice(i+1)); }catch(e){} } });
+    var presets = ["pDef","pTwo","pFar","pDil","pSlow","pDNA","pDNAB","pDNA3"];
+    if(o.preset && presets.indexOf(o.preset) >= 0) $(o.preset).click();
+    var upd = {};
+    var nums = {d:1,L:1,V:1,a:1,a2:1,c:1,tau:1,B:1,salt:1,nf:1,nsig:1,occ:1,fold:1};
+    if(o.lpx !== undefined){ var lv = parseFloat(o.lpx); if(isFinite(lv)) upd.lpx = lv <= 0 ? 0 : Math.min(100, Math.max(1, lv)); }
+    Object.keys(o).forEach(function(k){
+      if(nums[k]){ var v = parseFloat(o[k]); if(!isFinite(v)) return; var pos = Math.min(1000, Math.max(0, MAP[k].inv(v))); upd[k] = MAP[k].f(pos); }
+      else if(k === "mix") upd.mix = o[k] === "true";
+      else if(k === "mol" && /^(protein|dna|dnab)$/.test(o[k])) upd.mol = o[k];
+      else if(k === "view" && /^(slow|live|long)$/.test(o[k])) upd.view = o[k];
+      else if(k === "orient" && /^(one|either)$/.test(o[k])) upd.orient = o[k];
+      else if(k === "bind" && /^(indep|together)$/.test(o[k])) upd.bind = o[k];
+      else if(k === "posmode" && /^(measured|model)$/.test(o[k])) upd.posmode = o[k];
+      else if(k === "win" && /^(2|10|60)$/.test(o[k])) upd.win = +o[k];
+      else if((k === "spLive" || k === "spLong") && /^(0\.25|1|10|30)$/.test(o[k])) upd[k] = +o[k];
+    });
+    if(Object.keys(upd).length) apply(upd);
+  }
+  $("linkBtn").addEventListener("click", function(){
+    var url = location.href.split("#")[0] + "#" + stateHash();
+    try{ history.replaceState(null, "", "#" + stateHash()); }catch(e){}
+    function done(ok){ $("linkMsg").textContent = ok ? "Link copied." : "Copy this address: " + url; }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(false); }); else done(false);
+  });
   apply(DEF);
+  applyHash();
   restart(20260);
   setRunning(true); paint();
   requestAnimationFrame(function(t){ st.last = t; requestAnimationFrame(frame); });
   // test hook for the checks in tools/ (does nothing for readers)
-  window.__demo = {mk:function(two){ return makeProf(PP, STREAMR, two); }, DP:DP, FS:FS, st:st, S:S, SM:SM, smPart:function(f){ SM.t = f*SM.PLAY; smBuild(PP); var q = smPart(PP); return {part:q, ideal:SM.ideal[q?q.idx:0]*1e12, W:SM.W, pre:SM.pre, tau:SM.tau}; }, step:function(n){ stepSamples(n, PP); }, P:function(){ return PP; }, restart:restart, clear:clearCounts};
+  window.__demo = {sOfT:sOfT, mk:function(two){ return makeProf(PP, STREAMR, two); }, DP:DP, FS:FS, st:st, S:S, SM:SM, smPart:function(f){ SM.t = f*SM.PLAY; smBuild(PP); var q = smPart(PP); return {part:q, ideal:SM.ideal[q?q.idx:0]*1e12, W:SM.W, pre:SM.pre, tau:SM.tau}; }, step:function(n){ stepSamples(n, PP); }, P:function(){ return PP; }, restart:restart, clear:clearCounts};
 })();
 </script>
 </body>

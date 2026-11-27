@@ -280,6 +280,61 @@
     .in-frame .col-right{grid-template-rows:1fr 1fr}
   }
 </style>
+<style>
+  /* tooltips: every control, readout, symbol, and parameter explains itself */
+  .tipbtn{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-left:6px; padding:0; border:1px solid var(--muted); border-radius:50%; background:transparent; color:var(--muted); font:italic 600 11px/1 "Source Serif 4", Georgia, serif; cursor:help; vertical-align:middle; text-transform:none; letter-spacing:0; flex:none}
+  .tipbtn:hover, .tipbtn[aria-expanded=true]{color:var(--blue); border-color:var(--blue)}
+  .tipbtn:focus-visible, .sym:focus-visible{outline:3px solid var(--focus); outline-offset:2px; border-radius:3px}
+  .sym{border-bottom:1px dotted var(--muted); cursor:help}
+  .sym:hover{border-bottom-color:var(--blue); color:var(--blue)}
+  .lrow{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; min-width:0}
+  .lrow > label{font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:500; min-width:0}
+  .lrow > label em, .lrow > label sub, .lrow > label sup{text-transform:none}
+  .lrow > .val{margin-left:auto}
+  .lab.hastip{justify-content:flex-start}
+  .ro .k .tipbtn{margin-left:4px}
+  h2 .tipbtn{margin-left:8px}
+  #tipbox{position:fixed; z-index:60; max-width:min(350px, calc(100vw - 16px)); background:var(--panel); color:var(--ink); border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:10px 13px 11px; font-family:"IBM Plex Sans", system-ui, sans-serif; font-size:13px; line-height:1.45; font-weight:400; text-transform:none; letter-spacing:0; text-align:left}
+  #tipbox[hidden]{display:none}
+  #tipbox h4{margin:0 0 4px; font-size:13.5px; font-weight:600; line-height:1.3}
+  #tipbox .tsym{font-family:"IBM Plex Mono", monospace; color:var(--blue); font-weight:400; margin-left:6px}
+  #tipbox p{margin:0 0 6px; color:var(--ink-2)}
+  #tipbox .meta{font-size:11.5px; color:var(--muted); margin:0}
+  #tipbox .kind{display:inline-block; padding:0 7px; margin-right:7px; border-radius:99px; border:1px solid var(--line); font-size:11px; color:var(--ink-2)}
+  #tipbox .kind.assumed{color:var(--red); border-color:var(--red)}
+  #tipbox .kind.paper, #tipbox .kind.reference{color:var(--teal); border-color:var(--teal)}
+  details.gloss{margin:14px 0 0; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 16px; box-shadow:var(--shadow)}
+  details.gloss summary{cursor:pointer; font-size:13px; font-weight:500; color:var(--ink-2)}
+  details.gloss h3{font-family:"Source Serif 4", Georgia, serif; font-size:15px; margin:14px 0 4px}
+  details.gloss dl{margin:0; display:grid; grid-template-columns:minmax(150px,24%) 1fr; gap:6px 16px; font-size:13px}
+  details.gloss dt{font-weight:500} details.gloss dt .tsym{font-family:"IBM Plex Mono", monospace; color:var(--blue); margin-left:5px; font-weight:400}
+  details.gloss dd{margin:0; color:var(--ink-2)} details.gloss dd .meta{display:block; font-size:11.5px; color:var(--muted)}
+  @media (max-width:640px){ details.gloss dl{grid-template-columns:1fr; gap:0 0} details.gloss dd{margin-bottom:8px} }
+  @media print{ .tipbtn{display:none} }
+</style>
+<style>
+  /* contrast: the template's muted grey and teal fall just under 4.5:1 on the page background and on white in the light theme */
+  :root{--muted-t:#5E6973; --teal-t:#00736D}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--muted-t:#8798A8; --teal-t:#2FB9B0} }
+  :root[data-theme="dark"]{--muted-t:#8798A8; --teal-t:#2FB9B0}
+  .eyebrow, footer, footer span{color:var(--muted-t)}
+  .ro.hi .v{color:var(--teal-t)}
+</style>
+<link rel="canonical" href="https://ivanov-ic.github.io/nanopore-demos/n1-2-event-statistics.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nanopore interactive demos">
+<meta property="og:title" content="How many events do you need?">
+<meta property="og:description" content="Simulate healthy and patient samples read one molecule at a time: the number of events you collect sets how well the two groups separate.">
+<meta property="og:url" content="https://ivanov-ic.github.io/nanopore-demos/n1-2-event-statistics.html">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#F2F5F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1119" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23003E74'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2300968F'/%3E%3C/svg%3E">
+<style>
+  /* the information buttons stay small to look at but get a 28 px target for a finger */
+  .tipbtn{position:relative}
+  .tipbtn::before{content:""; position:absolute; inset:-6px}
+</style>
 </head>
 <body>
 <script>if(window.self!==window.top)document.documentElement.classList.add("in-frame");</script>
@@ -349,6 +404,8 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
         <button type="button" class="btn" id="pDil">Dilute carriers</button>
         <button type="button" class="btn" id="pMore">More carriers</button>
         <button type="button" class="btn" id="resetBtn">Reset</button>
+        <button type="button" class="btn" id="linkBtn">Copy link to this setting</button>
+        <span class="sub" id="linkMsg" role="status" aria-live="polite"></span>
       </div>
     </div>
   </section>
@@ -403,6 +460,8 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     <p id="eqNote"></p>
   </section>
 
+<details class="gloss" id="gloss"><summary>Glossary: every variable and parameter in this demo</summary><div id="glossBody"></div></details>
+
   <footer>
     <span>Follows the lecture slides on detecting low-abundance biomarkers and on the &alpha;-synuclein data in CSF</span>
     <span>Capture model: Kowalczyk et al., <em>Nanotechnology</em> 22, 315101 (2011)</span>
@@ -410,6 +469,152 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   </footer>
 </div>
 
+<script>
+var TIPS = {
+ /* ---------- controls ---------- */
+ cc:{g:"Controls", n:"Carrier concentration", s:"C", k:"control", u:"0.1 pmol dm⁻³ to 10 nmol dm⁻³, log scale", t:"Concentration of the DNA carrier, each with one aptamer site. It sets the event rate (R is proportional to C) and, because the carriers bind target, how much target they remove from solution. More carriers give more events but a smaller bound fraction."},
+ d:{g:"Controls", n:"Pore diameter", s:"d", k:"control", u:"10 to 50 nm, log scale", t:"Inner diameter of the pore. It sets the open-pore current and so the electric drift that captures carriers: a wider pore captures more of them."},
+ V:{g:"Controls", n:"Applied voltage", s:"V", k:"control", u:"50 to 500 mV", t:"Voltage across the membrane. The capture rate follows the open-pore current, which grows with V, so a higher voltage gives more events in the same time."},
+ ch:{g:"Controls", n:"Target, healthy sample", s:"c_h", k:"control", u:"0.01 to 100 pmol dm⁻³, log scale", t:"Total target concentration (free plus bound) in a healthy sample, for example α-synuclein aggregates in cerebrospinal fluid."},
+ cp:{g:"Controls", n:"Target, patient sample", s:"c_p", k:"control", u:"0.01 to 100 pmol dm⁻³, log scale", t:"Total target concentration (free plus bound) in a patient sample. The larger its difference from the healthy value, the fewer events are needed to tell the groups apart."},
+ T:{g:"Controls", n:"Recording time per sample", s:"T", k:"control", u:"10 s to 10 h, log scale", t:"How long each sample is recorded. The number of events grows in proportion to T, and the uncertainty of the measured fraction falls as 1/√N."},
+ n:{g:"Controls", n:"Samples per group", s:"n", k:"control", u:"3 to 20", t:"Number of simulated samples drawn for each of the two groups. More samples show the scatter more clearly but do not change the underlying chance of separation."},
+ display:{g:"Controls", n:"Display", k:"control", t:"Expected ±1 s.d. draws the spread of a measured fraction that counting alone would give, √(p(1 − p)/N); it is not drawn below about 5 events, where counting noise is far from normal. New random draw repeats the simulation with fresh random numbers."},
+ presets:{g:"Controls", n:"Lecture controls", k:"control", t:"Presets that set several controls at once, for the cases used in the lecture. Reset returns every control to its default. Copy link to this setting copies a web address that reopens the demo with the present settings, for a slide or a message."},
+ /* ---------- readouts ---------- */
+ rate:{g:"Readouts", n:"Carrier event rate", s:"R_obs", k:"computed", u:"per minute", t:"Carrier events actually seen per minute: R_obs = 1/(1/R + τ), where R is the capture rate while the pore is empty and τ the dwell time, because the pore holds one carrier at a time."},
+ N:{g:"Readouts", n:"Events per sample", s:"N", k:"computed", t:"Expected number of carrier events in one recording: N = R_obs T. Real samples scatter around it as a Poisson number."},
+ ph:{g:"Readouts", n:"Healthy fraction", s:"p_h", k:"computed", t:"Fraction of carriers holding a target in a healthy sample, from the exact equilibrium of carrier and target (the carriers deplete the target). It is the true value that the measured fractions scatter around."},
+ pp:{g:"Readouts", n:"Patient fraction", s:"p_p", k:"computed", t:"Fraction of carriers holding a target in a patient sample, from the same exact equilibrium."},
+ sd:{g:"Readouts", n:"Patient uncertainty", s:"σ_p", k:"computed", t:"One standard deviation of the measured patient fraction from counting alone: √(p_p(1 − p_p)/N). The note gives it as a percentage of the fraction."},
+ auc:{g:"Readouts", n:"Chance patient reads higher", k:"computed", t:"Probability that a randomly chosen patient sample gives a higher measured fraction than a randomly chosen healthy sample, using a normal approximation (rough below about 10 events). 0.5 is a coin toss and 1 is perfect separation. It equals the area under the ROC curve for telling the two groups apart."},
+ T95:{g:"Readouts", n:"Time for 0.95", s:"T₉₅", k:"computed", t:"Recording time needed for the chance of separation to reach 0.95: N₉₅ = 1.645² [p_h(1 − p_h) + p_p(1 − p_p)] / (p_p − p_h)², then T = N₉₅ (1 + Rτ)/R."},
+ min:{g:"Readouts", n:"Fewest events in one sample", k:"computed", t:"The smallest number of events in any of the simulated samples. Zero means a sample with no events at all."},
+ /* ---------- chart elements ---------- */
+ dots:{g:"Chart elements", n:"Healthy and patient samples", k:"computed", t:"Each dot is one simulated sample: the fraction of its carrier events that carry a bound target. Dots are spread sideways only to avoid overlap. Samples with no events cannot give a fraction and are counted under the group name."},
+ trueFrac:{g:"Chart elements", n:"True fraction", k:"computed", t:"The fraction of carriers holding a target, p, that the dots scatter around, from the equilibrium of carrier and target."},
+ bandKey:{g:"Chart elements", n:"Expected ±1 s.d.", k:"computed", t:"The range that about two thirds of measured fractions should fall in if only counting noise acted: p ± √(p(1 − p)/N). Real samples also differ between people."},
+ curveAuc:{g:"Chart elements", n:"Chance from counting alone", k:"computed", t:"The chance that a patient sample reads higher than a healthy sample, against recording time. It rises towards 1 as more events are collected."},
+ curT:{g:"Chart elements", n:"Your recording time", k:"control", t:"The recording time set by the slider, with the chance of separation it gives."},
+ line95:{g:"Chart elements", n:"The 0.95 level", k:"computed", t:"A chance of 0.95 means a randomly chosen patient reads higher than a randomly chosen healthy sample 19 times in 20. The marker shows the recording time that reaches it."},
+ /* ---------- symbols in the arithmetic ---------- */
+ Rcap:{g:"Symbols in the arithmetic", n:"Capture rate", s:"R", k:"computed", t:"R = η C N_A (4D·d/2 + μ I₀/σ): the capture rate of carriers while the pore is empty, a diffusion-limited flux to a disc of radius d/2 plus the drift flux through a hemisphere around the pore. Treating them as a sum is an approximation, and electro-osmosis is ignored."},
+ etaC:{g:"Symbols in the arithmetic", n:"Capture efficiency", s:"η", k:"assumed", u:"0.1", t:"Fraction of carriers reaching the pore that actually thread through. Fixed at 0.1, an assumed value."},
+ NA:{g:"Symbols in the arithmetic", n:"Avogadro constant", s:"N_A", k:"constant", u:"6.022 × 10²³ mol⁻¹", t:"Converts a concentration into a number density of molecules."},
+ Dd:{g:"Symbols in the arithmetic", n:"Diffusion coefficient of the carrier", s:"D", k:"reference", u:"4.7 × 10⁻¹³ m² s⁻¹", t:"Value for λ-DNA (48.5 kbp). The diffusion term is small next to the drift term for DNA."},
+ mu:{g:"Symbols in the arithmetic", n:"Electrophoretic mobility of the carrier", s:"μ", k:"reference", u:"3.2 × 10⁻⁸ m² V⁻¹ s⁻¹", t:"Free-solution mobility of double-stranded DNA. The drift flux is μ I₀/σ."},
+ sigma:{g:"Symbols in the arithmetic", n:"Electrolyte conductivity", s:"σ", k:"constant", u:"1.29 S m⁻¹", t:"Value for 0.1 mol dm⁻³ KCl at 25 °C. Fixed in the model."},
+ I0:{g:"Symbols in the arithmetic", n:"Open-pore current", s:"I₀", k:"computed", t:"Baseline current with no molecule in the pore, I₀ = G V, with G from the pore diameter and the fixed 20 nm membrane thickness."},
+ Nn:{g:"Symbols in the arithmetic", n:"Events per sample", s:"N", k:"computed", t:"Expected number of carrier events in one recording."},
+ tauD:{g:"Symbols in the arithmetic", n:"Dwell time", s:"τ", k:"assumed", u:"2 ms", t:"Time one carrier occupies the pore. Assumed, of the order of a long double-stranded DNA translocation. It limits the event rate at high concentration."},
+ Kd:{g:"Symbols in the arithmetic", n:"Dissociation constant", s:"K_d", k:"assumed", u:"10 pmol dm⁻³", t:"Target concentration at which half the carrier sites would be bound if the target were not depleted. Assumed, of the order of a tight aptamer."},
+ Cc:{g:"Symbols in the arithmetic", n:"Carrier concentration", s:"C", k:"control", t:"Total carrier concentration, equal to the total aptamer-site concentration because each carrier has one site."},
+ ct:{g:"Symbols in the arithmetic", n:"Target concentration", s:"c", k:"control", t:"Total target concentration, free plus bound, for the healthy or the patient sample."},
+ p:{g:"Symbols in the arithmetic", n:"Bound fraction", s:"p", k:"computed", t:"Fraction of carriers holding a target, from the exact two-component equilibrium: p = 2c / (C + c + K_d + √((C + c + K_d)² − 4Cc)). It reduces to c/(K_d + c) only when the carriers are far below the target."},
+ sdp:{g:"Symbols in the arithmetic", n:"Counting uncertainty of the fraction", s:"σ_p", k:"computed", t:"One standard deviation of a measured fraction from counting N events: √(p(1 − p)/N)."},
+ N95:{g:"Symbols in the arithmetic", n:"Events needed for 0.95", s:"N₉₅", k:"computed", t:"Number of events per sample at which the chance of separating patient from healthy reaches 0.95."},
+ z95:{g:"Symbols in the arithmetic", n:"Normal-distribution constant", s:"1.645", k:"constant", t:"The one-sided 95 per cent point of the normal distribution. The 0.95 time uses a normal approximation, which is rough below about 10 events."},
+ Tt:{g:"Symbols in the arithmetic", n:"Recording time", s:"T", k:"control", t:"Recording time per sample, set by the slider."},
+ Lmem:{g:"Symbols in the arithmetic", n:"Membrane thickness", s:"L", k:"constant", u:"20 nm", t:"Fixed in this demo. It enters only through the open-pore conductance."}
+};
+var KIND = {control:"You set this", computed:"Computed", constant:"Fixed in the model", assumed:"Assumed", paper:"From the paper", reference:"Reference value"};
+function sy(key, html){ return '<span class="sym" tabindex="0" data-tip="' + key + '">' + (html || key) + '</span>'; }
+function makeTipButton(key){
+  var t = TIPS[key]; if(!t) return null;
+  var b = document.createElement("button"); b.type = "button"; b.className = "tipbtn"; b.setAttribute("data-tip", key);
+  b.setAttribute("aria-label", "Explain: " + t.n); b.setAttribute("aria-expanded", "false"); b.textContent = "i"; return b;
+}
+(function(){
+  var box = document.createElement("div"); box.id = "tipbox"; box.setAttribute("role", "tooltip"); box.hidden = true; document.body.appendChild(box);
+  var cur = null, pinned = false, tHide = null, tShow = null;
+  function fill(key){
+    var t = TIPS[key]; if(!t) return false; box.textContent = "";
+    var h = document.createElement("h4"); h.textContent = t.n;
+    if(t.s){ var s = document.createElement("span"); s.className = "tsym"; s.textContent = t.s; h.appendChild(s); }
+    box.appendChild(h);
+    var p = document.createElement("p"); p.textContent = t.t; box.appendChild(p);
+    var m = document.createElement("p"); m.className = "meta"; var kd = document.createElement("span"); kd.className = "kind " + (t.k || "computed"); kd.textContent = KIND[t.k || "computed"]; m.appendChild(kd);
+    if(t.u) m.appendChild(document.createTextNode(t.u)); box.appendChild(m); return true;
+  }
+  function place(el){
+    var r = el.getBoundingClientRect(); box.hidden = false;
+    var bw = box.offsetWidth, bh = box.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var left = Math.min(Math.max(8, r.left), Math.max(8, vw - bw - 8)), top = r.bottom + 8;
+    if(top + bh > vh - 8 && r.top - bh - 8 > 8) top = r.top - bh - 8;
+    box.style.left = left + "px"; box.style.top = Math.max(8, top) + "px";
+  }
+  function show(el){
+    if(!fill(el.getAttribute("data-tip"))) return;
+    if(cur && cur !== el){ cur.removeAttribute("aria-describedby"); if(cur.classList.contains("tipbtn")) cur.setAttribute("aria-expanded", "false"); }
+    cur = el; el.setAttribute("aria-describedby", "tipbox"); if(el.classList.contains("tipbtn")) el.setAttribute("aria-expanded", "true"); place(el);
+  }
+  function hide(){
+    clearTimeout(tShow); clearTimeout(tHide);
+    if(cur){ cur.removeAttribute("aria-describedby"); if(cur.classList.contains("tipbtn")) cur.setAttribute("aria-expanded", "false"); }
+    cur = null; pinned = false; box.hidden = true;
+  }
+  function host(e){ return e.target && e.target.closest ? e.target.closest("[data-tip]") : null; }
+  document.addEventListener("mouseover", function(e){ var el = host(e); if(!el) return; clearTimeout(tHide); if(pinned && cur !== el) return; clearTimeout(tShow); tShow = setTimeout(function(){ show(el); }, 110); });
+  document.addEventListener("mouseout", function(e){ var el = host(e); if(!el) return; clearTimeout(tShow); if(!pinned){ clearTimeout(tHide); tHide = setTimeout(hide, 140); } });
+  box.addEventListener("mouseenter", function(){ clearTimeout(tHide); });
+  box.addEventListener("mouseleave", function(){ if(!pinned) hide(); });
+  document.addEventListener("focusin", function(e){ var el = host(e); if(el){ clearTimeout(tHide); show(el); } });
+  document.addEventListener("focusout", function(e){ var el = host(e); if(el && !pinned){ tHide = setTimeout(hide, 120); } });
+  function toggle(el){ if(cur === el && pinned) hide(); else { show(el); pinned = true; } }
+  document.addEventListener("click", function(e){
+    var el = host(e);
+    if(el){ e.preventDefault(); e.stopPropagation(); toggle(el); return; }
+    if(!box.contains(e.target)) hide();
+  }, true);
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && cur){ var el = cur; hide(); if(el.focus) el.focus(); return; }
+    if((e.key === "Enter" || e.key === " ") && e.target && e.target.classList && e.target.classList.contains("sym")){ e.preventDefault(); toggle(e.target); }
+  });
+  window.addEventListener("scroll", function(){ if(cur) place(cur); }, true);
+  window.addEventListener("resize", function(){ if(cur) place(cur); });
+})();
+function G(x){ return typeof x === "string" ? document.querySelector(x) : x; }
+function markSym(el, key){ if(!el || !TIPS[key]) return; el.classList.add("sym"); el.setAttribute("tabindex", "0"); el.setAttribute("data-tip", key); }
+// put an information button beside every control, readout, heading, and legend item
+function initTips(map){
+  (map.labels || []).forEach(function(pair){
+    var lab = document.querySelector('.ctl > label[for="' + pair[0] + '"]'); if(!lab) return;
+    var btn = makeTipButton(pair[1]); if(!btn) return;
+    var row = document.createElement("div"); row.className = "lrow"; lab.parentNode.insertBefore(row, lab); row.appendChild(lab); row.appendChild(btn);
+    var val = lab.querySelector(".val"); if(val) row.appendChild(val);
+  });
+  (map.labs || []).forEach(function(pair){
+    var el = G(pair[0]); if(!el) return;
+    var btn = makeTipButton(pair[1]); if(!btn) return; el.classList.add("hastip"); el.appendChild(btn);
+  });
+  (map.after || []).forEach(function(pair){
+    var el = G(pair[0]); if(!el) return; var btn = makeTipButton(pair[1]); if(btn) el.insertAdjacentElement("afterend", btn);
+  });
+  (map.ro || []).forEach(function(pair){
+    var v = document.getElementById(pair[0]); if(!v) return; var k = v.parentNode.querySelector(".k"); var btn = makeTipButton(pair[1]); if(k && btn) k.appendChild(btn);
+  });
+  (map.h2 || []).forEach(function(pair){
+    var el = G(pair[0]); if(!el) return; var h = el.tagName === "H2" ? el : (el.closest ? el.closest("h2") : null); var btn = makeTipButton(pair[1]); if(h && btn) h.appendChild(btn);
+  });
+  (map.sym || []).forEach(function(pair){ markSym(G(pair[0]), pair[1]); });
+  // glossary of every entry, in the order written
+  var host = document.getElementById("glossBody"); if(host){
+    var groups = {}, order = [];
+    Object.keys(TIPS).forEach(function(k){ var t = TIPS[k], g = t.g || "Controls"; if(!groups[g]){ groups[g] = []; order.push(g); } groups[g].push(t); });
+    order.forEach(function(g){
+      var h3 = document.createElement("h3"); h3.textContent = g; host.appendChild(h3);
+      var dl = document.createElement("dl");
+      groups[g].forEach(function(t){
+        var dt = document.createElement("dt"); dt.textContent = t.n; if(t.s){ var s = document.createElement("span"); s.className = "tsym"; s.textContent = t.s; dt.appendChild(s); }
+        var dd = document.createElement("dd"); dd.textContent = t.t; var m = document.createElement("span"); m.className = "meta"; m.textContent = KIND[t.k || "computed"] + (t.u ? ". " + t.u : ""); dd.appendChild(m);
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      host.appendChild(dl);
+    });
+  }
+}
+
+</script>
 <script>
 (function(){
   "use strict";
@@ -695,13 +900,13 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
     $("mainCap").textContent = head + nTxt + tail;
     drawMain(P); drawSide(P);
     // arithmetic
-    $("eq1").textContent = "R = η c N_A (4D·d/2 + μI₀/σ) = 0.1 × " + fmtConc(S.cc) + " × N_A × (" + sci(P.diff,2) + " + " + sci(P.drift,2) + " m³ s⁻¹) = " + sig3(P.R) + " s⁻¹, with I₀ = " + sig3(P.I0*1e9) + " nA";
-    $("eq2").textContent = "N = R T / (1 + R τ) = " + sig3(P.R) + " s⁻¹ × " + sig3(S.T) + " s / (1 + " + sig3(P.R) + " × " + sig3(DWELL*1e3) + " ms) = " + sig3(P.N) + " events per sample";
+    $("eq1").innerHTML = sy("Rcap","R") + " = " + sy("etaC","η") + " " + sy("cc","c") + " " + sy("NA","N_A") + " (4" + sy("Dd","D") + "·" + sy("d","d") + "/2 + " + sy("mu","μ") + sy("I0","I₀") + "/" + sy("sigma","σ") + ") = 0.1 × " + fmtConc(S.cc) + " × N_A × (" + sci(P.diff,2) + " + " + sci(P.drift,2) + " m³ s⁻¹) = " + sig3(P.R) + " s⁻¹, with " + sy("I0","I₀") + " = " + sig3(P.I0*1e9) + " nA (membrane " + sy("Lmem","L") + " = 20 nm); drift supplies " + sig3(P.drift/(P.diff + P.drift)*100) + " per cent of the capture";
+    $("eq2").innerHTML = sy("Nn","N") + " = " + sy("Rcap","R") + " " + sy("Tt","T") + " / (1 + " + sy("Rcap","R") + " " + sy("tauD","τ") + ") = " + sig3(P.R) + " s⁻¹ × " + sig3(S.T) + " s / (1 + " + sig3(P.R) + " × " + sig3(DWELL*1e3) + " ms) = " + sig3(P.N) + " events per sample";
     var qh = S.cc + S.ch + KD, qp = S.cc + S.cp + KD;
-    $("eq3").textContent = "p = 2c / (C + c + K_d + √((C + c + K_d)² − 4Cc)): healthy " + sig3(S.ch*1e12) + " pmol dm⁻³ gives " + f3(P.ph) + ", patient " + sig3(S.cp*1e12) + " pmol dm⁻³ gives " + f3(P.pp) + " (C = " + sig3(S.cc*1e12) + " pmol dm⁻³);   σ_p = √(p(1 − p)/N) = " + sig3(P.sdp);
-    if(okT) $("eq4").textContent = "N(0.95) = 1.645² [p_h(1 − p_h) + p_p(1 − p_p)] / (p_p − p_h)² = " + sig3(P.N95) + " events, so T = N(0.95)(1 + Rτ)/R = " + dur(P.T95);
-    else $("eq4").textContent = "The patient fraction is not higher than the healthy fraction, so no recording time separates them.";
-    $("eqNote").textContent = "Idealised: the only noise is counting noise (every healthy sample has the same true fraction, and so does every patient, which real people do not), binding is a single-site equilibrium that includes the target the carriers remove from solution (so more carriers give more events but a smaller bound fraction), electro-osmosis is ignored, the pore holds one carrier at a time, and the chance and the 95 per cent time use a normal approximation" + (P.N < 10 ? ", which is rough here because there are fewer than about 10 events per sample." : ".");
+    $("eq3").innerHTML = sy("p","p") + " = 2" + sy("ct","c") + " / (" + sy("Cc","C") + " + " + sy("ct","c") + " + " + sy("Kd","K_d") + " + √((" + sy("Cc","C") + " + " + sy("ct","c") + " + " + sy("Kd","K_d") + ")² − 4" + sy("Cc","C") + sy("ct","c") + ")): healthy " + sig3(S.ch*1e12) + " pmol dm⁻³ gives " + f3(P.ph) + ", patient " + sig3(S.cp*1e12) + " pmol dm⁻³ gives " + f3(P.pp) + " (C = " + sig3(S.cc*1e12) + " pmol dm⁻³);   " + sy("sdp","σ_p") + " = √(p(1 − p)/" + sy("Nn","N") + ") = " + sig3(P.sdp);
+    if(okT) $("eq4").innerHTML = sy("N95","N(0.95)") + " = " + sy("z95","1.645") + "² [p_h(1 − p_h) + p_p(1 − p_p)] / (p_p − p_h)² = " + sig3(P.N95) + " events, so " + sy("Tt","T") + " = N(0.95)(1 + " + sy("Rcap","R") + sy("tauD","τ") + ")/" + sy("Rcap","R") + " = " + dur(P.T95);
+    else $("eq4").innerHTML = "The patient fraction is not higher than the healthy fraction, so no recording time separates them.";
+    $("eqNote").textContent = "Idealised: the only noise is counting noise (every healthy sample has the same true fraction, and so does every patient, which real people do not), binding is a single-site equilibrium (an aggregate with many binding sites could hold several carriers, which is not modelled) that includes the target the carriers remove from solution (so more carriers give more events but a smaller bound fraction), electro-osmosis is ignored, the sample is assumed to have reached equilibrium (at pmol dm⁻³ concentrations that can take many hours), the pore holds one carrier at a time, and the chance and the 95 per cent time use a normal approximation" + (P.N < 10 ? ", which is rough here because there are fewer than about 10 events per sample." : ".");
   }
 
   // ---------- wiring ----------
@@ -735,7 +940,44 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
   [mainCv, sideCv].forEach(function(c){ obs.observe(c.parentNode); });
   window.addEventListener("resize", paint);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+
+  // ---------- a link that reopens the current setting, for a slide or a message ----------
+  function stateHash(){
+    var o = [["cc",S.cc],["d",S.d],["V",S.V],["ch",S.ch],["cp",S.cp],["T",S.T],["n",S.n],["band",S.band]];
+    return o.map(function(q){ var v = q[1]; if(typeof v === "number") v = Number(v.toPrecision(5)); return q[0] + "=" + encodeURIComponent(String(v)); }).join("&");
+  }
+  function applyHash(){
+    var h = location.hash.replace(/^#/, ""); if(!h) return;
+    var o = {}; h.split("&").forEach(function(kv){ var i = kv.indexOf("="); if(i > 0){ try{ o[decodeURIComponent(kv.slice(0,i))] = decodeURIComponent(kv.slice(i+1)); }catch(e){} } });
+    var presets = ["pDef","pWeak","pShort","pDil","pMore"];
+    if(o.preset && presets.indexOf(o.preset) >= 0) $(o.preset).click();
+    var upd = {};
+    ["cc","d","V","ch","cp","T"].forEach(function(k){ if(o[k] === undefined) return; var v = parseFloat(o[k]); if(!isFinite(v)) return; var pos = Math.min(1000, Math.max(0, MAP[k].inv(v))); upd[k] = MAP[k].f(pos); });
+    if(o.n !== undefined){ var nn = parseInt(o.n, 10); if(isFinite(nn)) upd.n = Math.min(20, Math.max(3, nn)); }
+    if(o.band !== undefined) upd.band = o.band === "true";
+    if(Object.keys(upd).length) apply(upd);
+  }
+  $("linkBtn").addEventListener("click", function(){
+    var url = location.href.split("#")[0] + "#" + stateHash();
+    try{ history.replaceState(null, "", "#" + stateHash()); }catch(e){}
+    function done(ok){ $("linkMsg").textContent = ok ? "Link copied." : "Copy this address: " + url; }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(false); }); else done(false);
+  });
+  (function(){
+    var syms = [[$("band").parentNode,"display"]];
+    var keys = [["healthy sample","dots"],["patient sample","dots"],["true fraction","trueFrac"],["expected ±1 s.d.","bandKey"],["chance, from counting alone","curveAuc"],["your recording time","curT"],["0.95","line95"]];
+    Array.prototype.forEach.call(document.querySelectorAll(".legend .key"), function(k){ var t = k.textContent.trim(); keys.forEach(function(q){ if(t === q[0]) syms.push([k,q[1]]); }); });
+    var h2s = document.querySelectorAll("h2");
+    initTips({
+      labels:[["cc","cc"],["d","d"],["V","V"],["ch","ch"],["cp","cp"],["T","T"],["n","n"]],
+      labs:[[$("band").parentNode.parentNode.previousElementSibling,"display"],[$("pDef").parentNode.previousElementSibling,"presets"]],
+      ro:[["roRate","rate"],["roN","N"],["roPh","ph"],["roPp","pp"],["roSd","sd"],["roAuc","auc"],["roT95","T95"],["roMin","min"]],
+      h2:[[h2s[0],"dots"],[h2s[2],"curveAuc"]],
+      sym:syms
+    });
+  })();
   apply(DEF);
+  applyHash();
 })();
 </script>
 </body>

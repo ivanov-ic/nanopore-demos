@@ -32,8 +32,10 @@ current, and every molecule that threads through the pore blocks part of it.
 
 For the DNA modes the slow-motion view draws the molecule as a worm-like chain: a coil on the cis side that
 shrinks and a tail on the trans side that grows, sliding along its own path through the pore, with an inset
-that shows the pore and the chain to scale (70 nm across). The chain is drawn in two dimensions and its
-stiffness is the persistence length shown beside it.
+that shows the pore and the chain to scale (70 nm across). The chain is a three-dimensional freely rotating
+chain, with a bond angle chosen so that its tangents decorrelate as exp(−s/l<sub>p</sub>), projected onto the page. Its
+stiffness is the persistence length shown beside it, and its coil size matches the radius of gyration in the
+readouts.
 
 | Quantity | Model |
 |---|---|
@@ -56,6 +58,23 @@ cis coil and the trans tail gives an almost constant speed, and thermal motion a
 the positions by well under 0.01, so the speed-up and the fluctuations stand for whatever else acts in the
 pore (slow threading of the leading end, tension propagation, interactions). The fit is not unique, and the
 paper's measurements were made in 2 mol dm⁻³ LiCl.
+
+### Finding the peaks in the noisy trace
+
+With targets bound, N1.1 runs the analysis the paper applies to each detected event on the simulated, filtered,
+noisy trace: take the median level of the event, then look for features at least two samples long that lie more
+than 4σ below it (nearby fragments are merged, because noise can split one wide feature), and record where
+along the event each one falls. The positions go into a histogram that should show clusters near the design
+positions and close to the paper's measured values, and the caption compares the fraction of events with a peak
+with what the model put in.
+
+A **width rule** rejects features wider than 100 µs or 40 µs, as the paper's selection rules do. The preset
+**Folding mimics a site** turns on 63 per cent folded events with the rule off: the folds appear as a cluster of
+false sites at a low fractional position, which is the confusion the paper had to remove by amplitude, width,
+and manual checking. A fold shorter than the limit still gets through, and a limit that is too tight also
+rejects some true peaks, which shows the trade-off. **Download events (CSV)** saves the detected events with
+their time, class, dwell time, depth, the number of peaks the model put in, the number found, and their
+positions, for analysis outside the demo.
 
 ### What is computed
 
@@ -86,7 +105,8 @@ paper's Supplementary Figs. S18 to S22 or the raw traces [6]:
   are the S and N protein values for 10 kbp carriers);
 - the fraction of the event covered by a fold.
 
-The signal amplitudes are the paper's empirical values in pA, not computed from the pore physics. The
+The DNA level is computed from a rod model (an assumed effective diameter), and the secondary peaks have the
+paper's empirical sizes in pA, scaled with that level. The
 paper's measurements used a quartz nanopipette in 2 mol dm⁻³ LiCl, which the demo does not model.
 
 ## N1.2 How many events do you need?
@@ -110,6 +130,17 @@ The motivating data are the α-synuclein measurements in cerebrospinal fluid [8]
 carrier events with a subpeak separates patients with Parkinson's disease from healthy controls, using the
 carrier approach introduced in [9].
 
+## Comparing, recording, and accessibility
+
+- **Pin this histogram** (N1.1) and **Pin this curve** (N1.2) keep the present result on the chart while you
+  change a setting, so the effect of the change is seen directly. In N1.1 the pinned histogram is scaled to the
+  same number of events as the live one.
+- **Download events (CSV)** (N1.1) and **Download samples (CSV)** (N1.2) save the data on screen, with the
+  settings in the first lines, for analysis in a spreadsheet.
+- A short spoken summary of the main readouts is announced to screen readers once the settings stop changing.
+  Every control can be reached from the keyboard, every information button has a 28 px touch target, and the
+  colours of the two species are backed by a marker shape and a hatch.
+
 ## Tooltips and glossary
 
 Every control, readout, chart element, and symbol in the arithmetic has an information button (i) or a dotted
@@ -127,11 +158,29 @@ controls, so a slide or a message can point to a particular case. Presets can al
 | N1.1 | `n1-1-pore-counter.html#preset=pDNAB&view=slow`, `#preset=pTwo&view=long`, `#mol=dna&d=15&V=300` |
 | N1.2 | `n1-2-event-statistics.html#preset=pMore`, `#preset=pShort&n=12` |
 
-Presets in N1.1 are `pDef`, `pTwo`, `pFar`, `pDil`, `pSlow`, `pDNA`, `pDNAB`, and `pDNA3`. In N1.2 they are
+Presets in N1.1 are `pDef`, `pTwo`, `pFar`, `pDil`, `pSlow`, `pDNA`, `pDNAB`, `pDNA3`, and `pFold`. In N1.2 they are
 `pDef`, `pWeak`, `pShort`, `pDil`, and `pMore`. Any control can be set after the preset (`d`, `L`, `V`, `a`,
-`c`, `tau`, `B`, `salt`, `lpx` (persistence length in nm, 0 for the dsDNA value), `nf`, `nsig`, `occ`, `fold`, `mix`, `mol`, `view`, `win`, `orient`, `bind`, and `posmode` (`measured` or `model`) in N1.1; `cc`,
+`c`, `tau`, `B`, `salt`, `lpx` (persistence length in nm, 0 for the dsDNA value), `nf`, `nsig`, `occ`, `fold`, `mix`, `mol`, `view`, `win`, `orient`, `bind`, `posmode` (`measured` or `model`), and `wrule` (0, 40, or 100) in N1.1; `cc`,
 `d`, `V`, `ch`, `cp`, `T`, `n`, and `band` in N1.2). Values outside a control's range are clamped, and
 anything unrecognised is ignored.
+
+## How well the peak finder works
+
+Recovery of the secondary peaks the model put in, and false positives with no targets, over 30 s of simulated
+recording at each setting (about 1,860 events, 750 peaks), at the paper-conditions settings otherwise:
+
+| Bandwidth, noise | Peaks recovered | Events with a false peak, no targets | rms noise |
+|---|---|---|---|
+| 10 kHz, ×0.1 | 100 per cent | 4 of 1818 | 1.6 pA |
+| 10 kHz, ×1 | 96 per cent | 4 of 1818 | 3.1 pA |
+| 30 kHz, ×0.1 | 99 per cent | 4 of 1827 | 2.8 pA |
+| 30 kHz, ×1 | 96 per cent | 4 of 1828 | 5.4 pA |
+| 100 kHz, ×0.1 | 97 per cent | 0 of 1828 | 5.1 pA |
+| 100 kHz, ×1 | 87 per cent | 0 of 1844 | 9.9 pA |
+
+At 100 kHz with the default noise the DNA level (48 pA) is only 4.8σ, below the 7σ threshold, so an event is
+caught only when noise or a peak crosses the threshold and a long event can be split in two; the page warns
+when this happens.
 
 ## Checks that were run
 
@@ -153,6 +202,12 @@ anything unrecognised is ignored.
   0.55, and 0.98).
 - A keyboard-only walk through both pages reaches every control with a visible focus ring, the keys 1, 2, and
   3 are ignored while a slider has focus, and on a phone the information buttons have a 28 px touch target.
+- The chain generator was checked against polymer theory: the tangent correlation falls as exp(−s/l<sub>p</sub>)
+  to within 0.01 up to 16 bonds, and the radius of gyration of the free chain is 224, 141, and 304 nm for
+  persistence lengths of 51.7, 20, and 100 nm, against 225, 142, and 306 nm from the Benoit–Doty formula.
+- The peak finder recovers 98 per cent of the 1357 peaks the model put into 3643 events, finds no peak when
+  there are no targets, and, with 63 per cent folded events and the width rule off, reports spurious sites at
+  fractional positions below 0.4 in 2149 folded events, as intended.
 - The chain model's peak positions were fitted in Python and then checked against the page: over 40,000 model
   events the page gives 0.220 ± 0.084 and 0.544 ± 0.102 for the first two sites and 0.985 ± 0.011 for the end
   site, against 0.21 ± 0.07, 0.55 ± 0.11, and 0.98 ± 0.02 measured.

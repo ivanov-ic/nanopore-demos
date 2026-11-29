@@ -335,6 +335,11 @@
   .tipbtn{position:relative}
   .tipbtn::before{content:""; position:absolute; inset:-6px}
 </style>
+<style>
+  .sr{position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+  .cmp{margin:8px 0 0}
+  .cmp .lab{font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted-t); font-weight:500; margin:0 0 4px}
+</style>
 </head>
 <body>
 <script>if(window.self!==window.top)document.documentElement.classList.add("in-frame");</script>
@@ -344,6 +349,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
 <span style="display:block;margin-top:10px">If you are seeing this inside a virtual learning environment, the file is being served in a sandbox that blocks scripts. Canvas does this by default for files uploaded to Files. Serving the file from an ordinary web address instead, and pointing an iframe at that, avoids it.</span>
 </div></noscript>
 <div class="wrap">
+  <div class="sr" id="srStatus" role="status" aria-live="polite"></div>
   <header class="top">
     <div>
       <div class="eyebrow">Nanopores and single-molecule technologies &middot; Interactive demo 2</div>
@@ -393,7 +399,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
       <div class="toggles">
         <label class="tog"><input autocomplete="off" type="checkbox" id="band" checked> Expected &plusmn;1 s.d. from counting</label>
       </div>
-      <div class="sub"><button type="button" class="btn" id="newBtn">New random draw</button></div>
+      <div class="sub"><button type="button" class="btn" id="newBtn">New random draw</button> <button type="button" class="btn" id="dlBtn">Download samples (CSV)</button> <span id="dlMsg" role="status" aria-live="polite"></span></div>
     </div>
     <div class="ctl wide">
       <div class="lab">Lecture controls</div>
@@ -446,7 +452,9 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
           <span class="key"><span class="bar" style="border-color:var(--blue)"></span>chance, from counting alone</span>
           <span class="key"><span class="dot" style="background:var(--teal)"></span>your recording time</span>
           <span class="key"><span class="bar" style="border-color:var(--red); border-top-style:dashed"></span>0.95</span>
+          <span class="key" id="legPin" hidden><span class="bar" style="border-color:var(--ink-2); border-top-style:dashed"></span><span id="legPinT">pinned</span></span>
         </div>
+        <div class="cmp"><div class="lab">Compare</div><div class="seg"><button type="button" class="btn" id="pinBtn">Pin this curve</button><button type="button" class="btn" id="unpinBtn">Clear the pin</button></div> <span class="sub" id="pinMsg" role="status" aria-live="polite"></span></div>
       </div>
     </div>
   </section>
@@ -464,7 +472,7 @@ This page is driven entirely by JavaScript: the controls and every chart are dra
 
   <footer>
     <span>Follows the lecture slides on detecting low-abundance biomarkers and on the &alpha;-synuclein data in CSF</span>
-    <span>Capture model: Kowalczyk et al., <em>Nanotechnology</em> 22, 315101 (2011)</span>
+    <span>Conductance: Kowalczyk et al., <em>Nanotechnology</em> 22, 315101 (2011). Capture: diffusion plus drift, after Wanunu et al., <em>Nature Nanotechnology</em> 5, 160 (2010)</span>
     <span>&copy; 2026 A. P. Ivanov. <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license" target="_blank">CC BY-NC-ND 4.0</a></span>
   </footer>
 </div>
@@ -490,6 +498,8 @@ var TIPS = {
  auc:{g:"Readouts", n:"Chance patient reads higher", k:"computed", t:"Probability that a randomly chosen patient sample gives a higher measured fraction than a randomly chosen healthy sample, using a normal approximation (rough below about 10 events). 0.5 is a coin toss and 1 is perfect separation. It equals the area under the ROC curve for telling the two groups apart."},
  T95:{g:"Readouts", n:"Time for 0.95", s:"T₉₅", k:"computed", t:"Recording time needed for the chance of separation to reach 0.95: N₉₅ = 1.645² [p_h(1 − p_h) + p_p(1 − p_p)] / (p_p − p_h)², then T = N₉₅ (1 + Rτ)/R."},
  min:{g:"Readouts", n:"Fewest events in one sample", k:"computed", t:"The smallest number of events in any of the simulated samples. Zero means a sample with no events at all."},
+ pin:{g:"Controls", n:"Pin a curve", k:"control", t:"Pin this curve keeps the present curve of the chance of separation on the chart, as a grey dashed line with its 0.95 point, while you change a setting. Use it to compare, for example, two carrier concentrations or two contrasts, and see how the time for 0.95 moves. Clear the pin removes it."},
+ dl:{g:"Controls", n:"Download samples", k:"control", t:"Saves a CSV file of the simulated samples on screen: for each sample its group, its number of events, how many carried a target, and the fraction. The first lines record the settings and the true bound fractions."},
  /* ---------- chart elements ---------- */
  dots:{g:"Chart elements", n:"Healthy and patient samples", k:"computed", t:"Each dot is one simulated sample: the fraction of its carrier events that carry a bound target. Dots are spread sideways only to avoid overlap. Samples with no events cannot give a fraction and are counted under the group name."},
  trueFrac:{g:"Chart elements", n:"True fraction", k:"computed", t:"The fraction of carriers holding a target, p, that the dots scatter around, from the equilibrium of carrier and target."},
@@ -864,6 +874,12 @@ function initTips(map){
     g.strokeStyle = TH.blue; g.lineWidth = 2.2; g.beginPath();
     for(var i=0;i<=240;i++){ var t = Math.pow(10, lo + (hi-lo)*i/240), a = aucAt(P, t); if(i) g.lineTo(X(t), Y(a)); else g.moveTo(X(t), Y(a)); }
     g.stroke();
+    if(PIN && PIN.P !== P){
+      g.strokeStyle = TH["ink-2"]; g.lineWidth = 2; g.setLineDash([6,4]); g.beginPath();
+      for(var ip=0; ip<=240; ip++){ var tp = Math.pow(10, lo + (hi-lo)*ip/240), ap = aucAt(PIN.P, tp); if(ip) g.lineTo(X(tp), Y(ap)); else g.moveTo(X(tp), Y(ap)); }
+      g.stroke(); g.setLineDash([]);
+      if(isFinite(PIN.P.T95) && PIN.P.T95 >= 10 && PIN.P.T95 <= 1e6){ g.fillStyle = TH["ink-2"]; g.beginPath(); g.arc(X(PIN.P.T95), Y(0.95), 4, 0, 6.2832); g.fill(); }
+    }
     // current time and the 0.95 time
     var tx = X(Math.min(Math.max(S.T, 10), 1e6));
     g.strokeStyle = TH.teal; g.lineWidth = 1.2; g.beginPath(); g.moveTo(tx, T); g.lineTo(tx, T+ph); g.stroke();
@@ -877,6 +893,21 @@ function initTips(map){
     }
     tag(g, f3(P.auc), tx+8, Y(P.auc)+10, "left", "top", TH.teal, TH.panel);
   }
+
+  var PIN = null;
+  function pn(v){ return String(Number(v.toPrecision(4))); }
+  $("pinBtn").addEventListener("click", function(){ PIN = {P:physics(), label:fmtConc(S.cc) + " carriers, " + fmtConc(S.ch) + " and " + fmtConc(S.cp) + " target"}; $("pinMsg").textContent = "Pinned."; paint(); });
+  $("unpinBtn").addEventListener("click", function(){ PIN = null; $("pinMsg").textContent = ""; paint(); });
+  $("dlBtn").addEventListener("click", function(){
+    var P = physics(), hdr = ["# N1.2 How many events do you need, the simulated samples on screen", "# carrier=" + pn(S.cc*1e12) + " pmol/dm3, d=" + pn(S.d) + " nm, V=" + pn(S.V) + " mV, healthy target=" + pn(S.ch*1e12) + " pmol/dm3, patient target=" + pn(S.cp*1e12) + " pmol/dm3, recording=" + pn(S.T) + " s per sample", "# true bound fractions: healthy " + pn(P.ph) + ", patient " + pn(P.pp) + "; expected events per sample " + pn(P.N), "group,sample,events,bound,fraction"], rows = [];
+    P.sim.forEach(function(arr, g){ arr.forEach(function(sm, i){ rows.push([g === 0 ? "healthy" : "patient", i+1, sm.N, sm.k, sm.N > 0 ? sm.f.toFixed(4) : ""].join(",")); }); });
+    try{ var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([hdr.concat(rows).join("\n") + "\n"], {type:"text/csv"})); a.download = "n1-2-samples.csv"; document.body.appendChild(a); a.click(); document.body.removeChild(a); $("dlMsg").textContent = rows.length + " samples saved."; }
+    catch(e){ $("dlMsg").textContent = "The browser blocked the download."; }
+  });
+  // a short spoken summary for screen readers, announced when the settings stop changing
+  var srT = null;
+  function srSummary(ids){ return ids.map(function(id){ var v = $(id), r = v.parentNode, k = r.querySelector(".k").cloneNode(true); Array.prototype.forEach.call(k.querySelectorAll(".tipbtn"), function(b){ b.remove(); }); var n = r.querySelector(".n"); return k.textContent.trim() + " " + v.textContent + (n ? " " + n.textContent : ""); }).join(". ") + "."; }
+  function announce(){ clearTimeout(srT); srT = setTimeout(function(){ $("srStatus").textContent = srSummary(["roRate","roN","roPp","roAuc","roT95"]); }, 800); }
 
   // ---------- paint ----------
   function paint(){
@@ -898,6 +929,7 @@ function initTips(map){
     var nTxt = P.N < 1 ? "collect fewer than one event on average, so most samples are empty." : "collect about " + sig3(P.N) + " events each.";
     var tail = !S.band ? " Dots are single samples." : (P.N >= 5 ? " Dots are single samples; the grey bar is the expected ±1 s.d. from counting." : " Dots are single samples. The ±1 s.d. bar is not drawn below about 5 events, where counting noise is far from normal.");
     $("mainCap").textContent = head + nTxt + tail;
+    $("legPin").hidden = !PIN; if(PIN) $("legPinT").textContent = "pinned: " + PIN.label;
     drawMain(P); drawSide(P);
     // arithmetic
     $("eq1").innerHTML = sy("Rcap","R") + " = " + sy("etaC","η") + " " + sy("cc","c") + " " + sy("NA","N_A") + " (4" + sy("Dd","D") + "·" + sy("d","d") + "/2 + " + sy("mu","μ") + sy("I0","I₀") + "/" + sy("sigma","σ") + ") = 0.1 × " + fmtConc(S.cc) + " × N_A × (" + sci(P.diff,2) + " + " + sci(P.drift,2) + " m³ s⁻¹) = " + sig3(P.R) + " s⁻¹, with " + sy("I0","I₀") + " = " + sig3(P.I0*1e9) + " nA (membrane " + sy("Lmem","L") + " = 20 nm); drift supplies " + sig3(P.drift/(P.diff + P.drift)*100) + " per cent of the capture";
@@ -919,7 +951,7 @@ function initTips(map){
   function sync(){
     $("ccVal").textContent = fmtConc(S.cc); $("dVal").textContent = sig3(S.d) + " nm"; $("VVal").textContent = sig3(S.V) + " mV";
     $("chVal").textContent = fmtConc(S.ch); $("cpVal").textContent = fmtConc(S.cp); $("TVal").textContent = dur(S.T); $("nVal").textContent = String(S.n);
-    paint();
+    paint(); announce();
   }
   function apply(o){
     Object.keys(o).forEach(function(k){ S[k] = o[k]; });
@@ -970,7 +1002,7 @@ function initTips(map){
     var h2s = document.querySelectorAll("h2");
     initTips({
       labels:[["cc","cc"],["d","d"],["V","V"],["ch","ch"],["cp","cp"],["T","T"],["n","n"]],
-      labs:[[$("band").parentNode.parentNode.previousElementSibling,"display"],[$("pDef").parentNode.previousElementSibling,"presets"]],
+      labs:[[$("pinBtn").parentNode.previousElementSibling,"pin"],[$("band").parentNode.parentNode.previousElementSibling,"display"],[$("pDef").parentNode.previousElementSibling,"presets"]],
       ro:[["roRate","rate"],["roN","N"],["roPh","ph"],["roPp","pp"],["roSd","sd"],["roAuc","auc"],["roT95","T95"],["roMin","min"]],
       h2:[[h2s[0],"dots"],[h2s[2],"curveAuc"]],
       sym:syms
